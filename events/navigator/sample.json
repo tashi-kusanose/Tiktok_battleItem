@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "slug": "community-boost-example",
+  "title": "COMMUNITY BOOST（設計検証用・抜粋）",
+  "timezone": "Asia/Tokyo",
+  "revision": 1,
+  "status": "draft",
+  "summary": "既存コードの条件の一部を使った非公開の設計用サンプル。公式情報の再確認は未実施。",
+  "sources": [
+    {
+      "id": "repo-guide",
+      "label": "既存 COMMUNITY BOOST コード",
+      "locator": "events/community-boost/app.js"
+    }
+  ],
+  "phases": [
+    {
+      "id": "main",
+      "name": "本戦",
+      "start": null,
+      "end": null
+    }
+  ],
+  "teams": [],
+  "gifts": [
+    {
+      "phaseIds": [
+        "main"
+      ],
+      "teamIds": [],
+      "audience": "creator",
+      "certainty": "confirmed",
+      "sourceIds": [
+        "repo-guide"
+      ],
+      "id": "hand",
+      "name": "ハンドハート",
+      "coins": 100
+    }
+  ],
+  "missions": [
+    {
+      "phaseIds": [
+        "main"
+      ],
+      "teamIds": [],
+      "audience": "creator",
+      "certainty": "confirmed",
+      "sourceIds": [
+        "repo-guide"
+      ],
+      "id": "hand-daily",
+      "name": "ハンドハートを100人から受け取る",
+      "period": "day",
+      "metric": "unique_people",
+      "target": 100,
+      "limit": 1,
+      "giftId": "hand",
+      "rewards": [
+        {
+          "unit": "event_pt",
+          "amount": 100000
+        }
+      ],
+      "note": "同じ人から複数個では人数条件を満たさない。"
+    },
+    {
+      "phaseIds": [
+        "main"
+      ],
+      "teamIds": [],
+      "audience": "creator",
+      "certainty": "confirmed",
+      "sourceIds": [
+        "repo-guide"
+      ],
+      "id": "hand-period",
+      "name": "ハンドハートを期間中500人から受け取る",
+      "period": "event",
+      "metric": "unique_people",
+      "target": 500,
+      "limit": 1,
+      "giftId": "hand",
+      "rewards": [
+        {
+          "unit": "event_pt",
+          "amount": 300000
+        }
+      ],
+      "note": "同じ人から複数個では人数条件を満たさない。"
+    }
+  ],
+  "pointRules": [
+    {
+      "phaseIds": [
+        "main"
+      ],
+      "teamIds": [],
+      "audience": "creator",
+      "certainty": "unknown",
+      "sourceIds": [
+        "repo-guide"
+      ],
+      "id": "diamonds",
+      "input": "diamonds",
+      "output": "event_pt",
+      "rate": null,
+      "cap": null,
+      "capPeriod": null,
+      "note": "このサンプルでは未確定として保持。コインからダイヤを換算しない。"
+    }
+  ],
+  "multipliers": [],
+  "rewards": [],
+  "presentation": {
+    "accent": "#69C9D0"
+  }
+}
