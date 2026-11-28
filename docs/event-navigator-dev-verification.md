@@ -1,0 +1,11 @@
+# Dedicated development project — verification
+- kazz-event-navigator, TiktokLive Free plan, Tokyo. Project quote: $0/month.
+- Existing production project unchanged.
+- Applied dev-schema.sql via hosted migration navigator_draft_storage.
+- Verified RLS enabled on navigator_admins (1 policy) and navigator_drafts (4 policies).
+- Transactional database-role test passed: owner CRUD; version increment; stale update/delete rejected; published status rejected; ownership reassignment denied; cross-owner read/update/delete denied; non-admin denied read/write and self-enrollment; revoked admin denied; anon read denied.
+- Transaction rolled back: 0 fixture drafts, admins, auth users remain. Tests simulate JWT claims at SQL level; no actual password sign-in or HTTP Data API/browser test yet.
+- Security advisor returned zero lints at time of check.
+- Cloud configuration points to the dedicated development project and uses a publishable key only.
+- Next: create a dedicated admin user in Authentication > Users (user chooses password privately); enroll actual user UUID in navigator_admins; test login, save/reopen, cross-device and sign-out in Chrome via HTTP server. Do not publish until verified.
+- Both active free project slots are now occupied. Inactivity can pause free projects. Monitor quotas.
