@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kazz Event Navigator | Phase 1-B</title><style>:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e5ebf5;background:#0a101b;--accent:#69c9d0}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7cdbe0;outline-offset:2px}button{border:1px solid #33425b;border-radius:9px;color:#edf4ff;background:#1a2639;padding:9px 13px;font-weight:650}button:hover{border-color:#89a7d8}button.primary{background:#79d4d5;color:#102229;border-color:transparent}button.danger{color:#ffa2a2;background:transparent;border-color:#68434b}button:disabled{opacity:.45;cursor:not-allowed}.top{position:sticky;top:0;z-index:5;background:#101a2a;border-bottom:1px solid #29364a;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;display:grid;place-items:center;background:#79d4d5;color:#102229;font-weight:900;border-radius:11px}.brand h1{margin:0;font-size:20px;letter-spacing:-.4px}.brand small,.muted,.hint{color:#9aabc3}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.status{font-size:12px;border-radius:8px;padding:7px 10px}.ok{color:#9ce5bd;background:#15352c}.warning{color:#ffca91;background:#3a2a20}.layout{display:grid;grid-template-columns:220px minmax(0,1fr) 350px;max-width:1800px;margin:auto;min-height:calc(100vh - 72px)}.sidebar{border-right:1px solid #28354a;background:#101827;padding:18px 12px;position:sticky;top:72px;align-self:start;max-height:calc(100vh - 72px);overflow:auto}.sidebar h2,.preview-label{font-size:11px;letter-spacing:2px;color:#94a5bd;margin:0 0 15px}.nav-button{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#aabbd0;margin:3px 0;padding:11px 9px;font-size:13px}.nav-button.active{background:#1c3744;color:#a9f1ee;border-color:#31545f}.nav-count{color:#99a9bb;font-size:11px}.work{min-width:0;padding:24px}.workbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.workbar small{color:#9aabc3}.editor{background:#131e2e;border:1px solid #2c3b52;border-radius:15px;padding:22px;min-width:0}.editor h2{margin:0 0 8px;font-size:24px}.editor h3{font-size:15px}.editor p{line-height:1.6}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0}.field{min-width:0;display:flex;flex-direction:column;gap:6px}.field-label{font-size:12px;color:#c0cde1;font-weight:700}.field.wide{grid-column:1/-1}input,select,textarea{width:100%;min-width:0;background:#0d1523;color:#edf4ff;border:1px solid #36465e;border-radius:8px;padding:10px 11px}input[type=color]{height:43px;padding:4px}textarea{resize:vertical}.hint{font-size:11px;overflow-wrap:anywhere}.notice{border:1px solid #33445c;border-radius:9px;padding:12px;font-size:13px;line-height:1.6}.record{border:1px solid #344359;border-radius:12px;margin:15px 0;padding:15px;background:#101827}.record-head,.reward-row{display:flex;align-items:center;gap:10px}.record-head{justify-content:space-between}.reward-row .field{flex:1}.reward-row{align-items:end;margin-bottom:9px}.add-button{width:100%;margin-top:9px}.error{color:#ffb0b0;font-size:13px}.json{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1320;border-radius:8px;padding:14px;max-height:500px;overflow:auto}.preview-shell{padding:24px 16px;position:sticky;top:72px;align-self:start;min-width:0}.preview{height:min(720px,calc(100vh - 145px));min-height:240px;overflow:auto;background:#0d1421;border:1px solid #36475c;border-radius:24px;padding:12px;overflow-wrap:anywhere;scrollbar-width:thin}.hero{border-radius:15px;background:linear-gradient(135deg,#1b3242,#152033);border:1px solid var(--accent);padding:18px 14px}.hero small{font-size:10px;font-weight:800;color:var(--accent);letter-spacing:1.5px}.hero h2{margin:10px 0;font-size:22px;line-height:1.2}.hero p{font-size:12px;line-height:1.6;color:#c7d4e5;white-space:pre-wrap}.preview-group{margin:16px 0}.preview-group h3{font-size:13px;color:var(--accent);margin:0 0 7px}.preview-tile{background:#172233;border-radius:10px;padding:12px;margin:7px 0;border:1px solid #29384d}.preview-tile strong{font-size:14px}.preview-tile p,.preview-tile small{font-size:12px;line-height:1.5;white-space:pre-wrap;margin:5px 0;color:#bac8dc}.preview-tile small{font-size:10px}.preview-tile .reward{color:var(--accent)}.preview-foot{color:#91a2b9;font-size:10px;text-align:center;padding:10px}.phase{font-size:11px;color:#a8b9cf;letter-spacing:.8px}.workbar span{font-size:13px;font-weight:700}.bottom-note{font-size:12px;color:#97a9c0;padding:12px 0;line-height:1.5}@media(max-width:1120px){.layout{grid-template-columns:180px minmax(0,1fr) 290px}.work{padding:16px}.editor{padding:15px}.preview-shell{padding:16px 10px}.fields{grid-template-columns:1fr}}@media(max-width:800px){.top{position:static;padding:12px}.layout{display:block}.sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid #28354a;padding:10px}.sidebar h2{display:none}#nav{display:flex;gap:4px;overflow-x:auto}.nav-button{width:auto;flex:none;white-space:nowrap}.work{padding:12px}.preview-shell{position:static;padding:12px}.preview{height:600px;max-height:75vh}.brand h1{font-size:18px}.actions button{font-size:12px}}</style></head>
+<body><header class="top"><div class="brand"><div class="mark" aria-hidden="true">EN</div><div><h1>Event Navigator</h1><small>KazzCompany / ADMIN CONSOLE</small></div></div><div class="actions"><span id="status" role="status" class="status"></span><button id="new" type="button">＋ 新規</button><button id="sample" type="button">サンプル</button><button id="check" class="primary" type="button">入力確認</button><button type="button" disabled title="後続工程">保存・公開（未実装）</button></div></header><main class="layout"><aside class="sidebar"><h2>WORKSPACE</h2><nav id="nav" aria-label="編集項目"></nav></aside><section class="work"><div class="workbar"><span>イベント編集 <small class="phase">PHASE 1-B</small></span><small id="dirty"></small></div><div class="editor" id="editor"></div><p class="bottom-note">開発用ローカル画面。再読み込みで編集内容は消えます。TikTok・Supabaseへの通信、公開、認証、ファイル保存はありません。</p></section><aside class="preview-shell"><h2 class="preview-label">MOBILE PREVIEW / LIVE</h2><div class="preview" id="preview"></div></aside></main>
+<script>
+"use strict";
+function validateEvent(e) {
+  const errors=[];
+  const check=(ok,msg)=>{if(!ok)errors.push(msg)};
+  const id=v=>typeof v==="string"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
+  const name=v=>typeof v==="string"&&v.trim().length>0&&v.length<=120;
+  const uint=v=>Number.isSafeInteger(v)&&v>=0;
+  const pos=v=>uint(v)&&v>0;
+  const iso=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(Date.parse(v)+32400000).toISOString().slice(0,19)===v.slice(0,19);
+  const obj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+  if(!obj(e)) return ["event must be an object"];
+  check(e.schemaVersion===1,"schemaVersion");
+  check(id(e.slug),"slug");
+  check(name(e.title),"title");
+  check(e.timezone==="Asia/Tokyo","timezone");
+  check(pos(e.revision),"revision");
+  check(e.status==="draft"||e.status==="reviewed","status (publishing is separate)");
+  check(typeof e.summary==="string","summary");
+  const lists=["sources","phases","teams","gifts","missions","pointRules","multipliers","rewards"];
+  for(const key of lists) {
+    check(Array.isArray(e[key]),key);
+    const rows=Array.isArray(e[key])?e[key]:[];
+    const seen=new Set();
+    for(const row of rows){
+      if(!obj(row)){errors.push(key+" object");continue}
+      check(id(row.id)&&!seen.has(row.id),key+" id");
+      seen.add(row.id);
+    }
+  }
+  const rows=k=>Array.isArray(e[k])?e[k].filter(obj):[];
+  const has=(k,v)=>rows(k).some(x=>x.id===v);
+  const scopes=x=>{
+    for(const [field,key] of [["phaseIds","phases"],["teamIds","teams"]]){
+      check(Array.isArray(x[field])&&x[field].every(v=>has(key,v))&&new Set(x[field]).size===x[field].length,x.id+" "+field);
+    }
+    check(["creator","viewer"].includes(x.audience),x.id+" audience");
+    check(["confirmed","provisional","conflict","unknown"].includes(x.certainty),x.id+" certainty");
+    check(Array.isArray(x.sourceIds)&&x.sourceIds.length>0&&x.sourceIds.every(v=>has("sources",v)),x.id+" sources");
+  };
+  for(const s of rows("sources"))check(name(s.label)&&typeof s.locator==="string"&&s.locator.trim().length>0,s.id+" source");
+  for(const p of rows("phases")){
+    check(name(p.name),p.id+" name");
+    check((p.start===null||iso(p.start))&&(p.end===null||iso(p.end)),p.id+" dates");
+    if(p.start!==null&&p.end!==null)check(Date.parse(p.start)<Date.parse(p.end),p.id+" interval");
+  }
+  for(const t of rows("teams"))check(name(t.name),t.id+" name");
+  for(const g of rows("gifts")){
+    check(name(g.name),g.id+" name");
+    check(g.coins===null||uint(g.coins),g.id+" coins");
+    scopes(g);
+  }
+  for(const m of rows("missions")){
+    scopes(m);
+    check(name(m.name),m.id+" name");
+    check(["day","phase","event"].includes(m.period),m.id+" period");
+    check(["gift_quantity","unique_people","person_occurrences","likes","follows","minutes","visits","comments","manual"].includes(m.metric),m.id+" metric");
+    check(m.target===null||pos(m.target),m.id+" target");
+    check(m.limit===null||pos(m.limit),m.id+" limit");
+    check(m.giftId===null||has("gifts",m.giftId),m.id+" giftId");
+    check(Array.isArray(m.rewards)&&m.rewards.length>0&&m.rewards.every(r=>obj(r)&&["event_pt","vote_ticket","special_ticket","lottery_pt","support_pt"].includes(r.unit)&&(r.amount===null||uint(r.amount))),m.id+" rewards");
+    check(typeof m.note==="string",m.id+" note");
+  }
+  for(const r of rows("pointRules")){
+    scopes(r);
+    check(["coins","diamonds","likes","vote_ticket","special_ticket","manual"].includes(r.input),r.id+" input");
+    check(["event_pt","support_pt","lottery_pt"].includes(r.output),r.id+" output");
+    check(r.rate===null||uint(r.rate),r.id+" rate");
+    check(r.cap===null||uint(r.cap),r.id+" cap");
+    check(r.cap===null||["day","phase","event"].includes(r.capPeriod),r.id+" capPeriod");
+    check(typeof r.note==="string",r.id+" note");
+  }
+  for(const w of rows("multipliers")){
+    scopes(w);
+    check(typeof w.start==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(w.start),w.id+" start");
+    check(typeof w.end==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(w.end),w.id+" end");
+    check(w.start!==w.end,w.id+" window");
+    check(pos(w.factor),w.id+" factor");
+    check(Array.isArray(w.pointRuleIds)&&w.pointRuleIds.length>0&&w.pointRuleIds.every(v=>has("pointRules",v)),w.id+" pointRuleIds");
+    check(typeof w.note==="string",w.id+" note");
+  }
+  for(const r of rows("rewards"))check(name(r.name)&&typeof r.description==="string",r.id+" reward");
+  check(obj(e.presentation)&&typeof e.presentation.accent==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.presentation.accent),"presentation accent");
+  return errors;
+}
+
+function missionProgress(m,observed) {
+  if(!Number.isSafeInteger(observed)||observed<0)throw new Error("Invalid observed count");
+  if(m.certainty!=="confirmed"||!Number.isSafeInteger(m.target)||m.target<=0||!Number.isSafeInteger(m.limit)||m.limit<=0) return null;
+  const total=m.target*m.limit;
+  if(!Number.isSafeInteger(total))throw new Error("Unsafe target");
+  const done=Math.min(total,observed);
+  const clears=Math.floor(done/m.target);
+  const rewards=m.rewards.map(r=>{
+    if(r.amount===null)return {unit:r.unit,amount:null};
+    const amount=r.amount*clears;
+    if(!Number.isSafeInteger(amount))throw new Error("Unsafe reward");
+    return {unit:r.unit,amount};
+  });
+  return {total,done,remaining:total-done,clears,rewards};
+}
+
+function giftCost(m,gift) {
+  if(m.certainty!=="confirmed"||!gift||gift.certainty!=="confirmed"||m.giftId!==gift.id||gift.coins===null||!["gift_quantity","unique_people","person_occurrences"].includes(m.metric))return null;
+  if(!Number.isSafeInteger(gift.coins)||gift.coins<0||!Number.isSafeInteger(m.target)||m.target<=0||!Number.isSafeInteger(m.limit)||m.limit<=0)return null;
+  const coins=gift.coins*m.target*m.limit;
+  if(!Number.isSafeInteger(coins))throw new Error("Unsafe cost");
+  return {coins,minimum:m.metric!=="gift_quantity"};
+}
+
+(function boot(sample, validateEvent, missionProgress, giftCost, doc, ask) {
+  const copy=x=>JSON.parse(JSON.stringify(x));
+  const get=id=>doc.getElementById(id);
+  const node=(tag,cls,text)=>{const el=doc.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el};
+  const button=(label,fn,cls="secondary")=>{const b=node("button",cls,label);b.type="button";b.addEventListener("click",fn);return b};
+  const add=(parent,...children)=>{parent.append(...children);return parent};
+  const fmt=x=>x===null||x===undefined?"未確定":typeof x==="number"?x.toLocaleString("ja-JP"):String(x);
+  const labels={creator:"配信者",viewer:"視聴者",confirmed:"確認済み",provisional:"暫定",conflict:"資料不一致",unknown:"未確認",day:"日次",phase:"ラウンド内",event:"イベント期間",gift_quantity:"ギフト個数",unique_people:"異なる視聴者数",person_occurrences:"延べ人数",likes:"いいね",follows:"フォロー",minutes:"分",visits:"訪問",comments:"コメント",manual:"手動判定",coins:"コイン",diamonds:"ダイヤモンド",event_pt:"イベントpt",support_pt:"応援pt",vote_ticket:"通常投票券",special_ticket:"特別投票券",lottery_pt:"抽選pt"};
+  const l=x=>labels[x]||x;
+  const units=["event_pt","support_pt","vote_ticket","special_ticket","lottery_pt"];
+  const categories=[["basic","基本情報","01"],["sources","資料・出典","02"],["phases","開催日程","03"],["teams","チーム","04"],["gifts","限定ギフト","05"],["missions","ミッション","06"],["pointRules","ポイントルール","07"],["multipliers","ボーナスタイム","08"],["rewards","ランキング・特典","09"],["review","入力確認","10"]];
+  let state=copy(sample),active="basic",dirty=false;
+  const scope=[["audience","対象","select",["creator","viewer"]],["certainty","確認状態","select",["confirmed","provisional","conflict","unknown"]],["phaseIds","対象日程ID（空欄＝全対象）","refs","phases"],["teamIds","対象チームID（空欄＝全対象）","refs","teams"],["sourceIds","出典ID（必須）","refs","sources"]];
+  const fields={
+    sources:[["label","資料名"],["locator","資料の位置・出典","area"]],
+    phases:[["name","ラウンド名"],["start","開始（JST）","date"],["end","終了（JST・含まない）","date"]],
+    teams:[["name","チーム名"]],
+    gifts:[["name","ギフト名"],["coins","単価（コイン）","number"],...scope],
+    missions:[["name","ミッション名"],["period","集計期間","select",["day","phase","event"]],["metric","達成条件の単位","select",["gift_quantity","unique_people","person_occurrences","likes","follows","minutes","visits","comments","manual"]],["target","1回の必要数","number"],["limit","達成回数上限","number"],["giftId","対象ギフトID","ref","gifts"],["note","補足・条件","area"],...scope],
+    pointRules:[["input","入力単位","select",["coins","diamonds","likes","vote_ticket","special_ticket","manual"]],["output","出力単位","select",["event_pt","support_pt","lottery_pt"]],["rate","ポイント倍率・換算値","number"],["cap","上限（未確定・なしは空欄）","number"],["capPeriod","上限の期間","selectNullable",["day","phase","event"]],["note","適用条件・上限の有無","area"],...scope],
+    multipliers:[["start","開始時刻（HH:mm）"],["end","終了時刻（HH:mm・含まない）"],["factor","倍率","number"],["pointRuleIds","対象ポイントルールID","refs","pointRules"],["note","適用条件・補足","area"],...scope],
+    rewards:[["name","特典・ランキング名"],["description","報酬・順位・進出条件","area"]]
+  };
+  function newRow(key){
+    let i=1;while(state[key].some(r=>r.id===`item-${i}`))i++;
+    const s={audience:"creator",certainty:"unknown",phaseIds:[],teamIds:[],sourceIds:state.sources.length?[state.sources[0].id]:[]};
+    const base={
+      sources:{label:"",locator:""},phases:{name:"",start:null,end:null},teams:{name:""},
+      gifts:{...s,name:"",coins:null},
+      missions:{...s,name:"",period:"day",metric:"gift_quantity",target:null,limit:null,giftId:null,note:"",rewards:[{unit:"event_pt",amount:null}]},
+      pointRules:{...s,input:"diamonds",output:"event_pt",rate:null,cap:null,capPeriod:null,note:""},
+      multipliers:{...s,start:"12:00",end:"13:00",factor:2,pointRuleIds:[],note:""},
+      rewards:{name:"",description:""}
+    };
+    return {id:`item-${i}`,...base[key]};
+  }
+  const messages={
+    schemaVersion:"データ形式のバージョンが不正です",slug:"イベントIDは半角小文字・数字・ハイフンで入力",title:"イベント名を1～120文字で入力",revision:"版番号は正の整数",timezone:"タイムゾーンは日本時間",summary:"概要を入力", "presentation accent":"アクセント色を#RRGGBBで指定"
+  };
+  function errors(){try{return validateEvent(state).map(x=>messages[x]||x)}catch{return ["データ形式を確認してください"]}}
+  function mark(){dirty=true;renderPreview();renderStatus();if(active==="review")renderEditor()}
+  function field(obj,def){
+    const [key,label,kind="text",options]=def;
+    const wrap=node("label","field"+(kind==="area"||kind==="refs"?" wide":""));
+    wrap.append(node("span","field-label",label));
+    let input;
+    if(kind==="select"||kind==="selectNullable"||kind==="ref"){
+      input=node("select");
+      let opts=kind==="ref"?state[options].map(r=>[r.id,`${r.name||r.label||r.id} (${r.id})`]):options.map(x=>[x,l(x)]);
+      if(kind!=="select")opts=[["","未設定"],...opts];
+      if(obj[key]!=null&&!opts.some(([v])=>v===obj[key]))opts.push([obj[key],`不明なID: ${obj[key]}`]);
+      for(const [v,t] of opts){const o=node("option","",t);o.value=v;input.append(o)}
+      input.value=obj[key]??"";
+    }else{
+      input=node(kind==="area"?"textarea":"input");
+      if(kind==="area")input.rows=3;
+      else input.type=kind==="color"?"color":kind==="number"?"number":"text";
+      if(kind==="number"){input.min="0";input.step="1";input.placeholder="空欄＝未確定"}
+      if(kind==="date")input.placeholder="2026-12-07T12:00:00+09:00";
+      if(kind==="refs"){
+        input.placeholder="例：main, final";
+        wrap.append(node("small","hint","候補："+(state[options].map(r=>r.id).join(" / ")||"なし")));
+      }
+      input.value=kind==="refs"?(obj[key]||[]).join(", "):obj[key]??"";
+    }
+    input.setAttribute("aria-label",label);
+    input.addEventListener("input",()=>{
+      const v=input.value;
+      obj[key]=kind==="number"?(v===""?null:Number(v)):kind==="date"||kind==="selectNullable"||kind==="ref"?(v===""?null:v):kind==="refs"?v.split(/[,、]/).map(s=>s.trim()).filter(Boolean):v;
+      if(state.status==="reviewed")state.status="draft";
+      mark();
+    });
+    wrap.append(input);return wrap;
+  }
+  function sectionTitle(parent,title,desc){parent.append(node("h2","",title),node("p","muted",desc))}
+  function renderNav(){
+    const n=get("nav");n.replaceChildren();
+    for(const [key,label,num] of categories){
+      const b=button(`${num}  ${label}`,()=>{active=key;renderNav();renderEditor()},"nav-button"+(key===active?" active":""));
+      b.setAttribute("aria-current",key===active?"page":"false");
+      if(Array.isArray(state[key]))b.append(node("small","nav-count",state[key].length));
+      n.append(b);
+    }
+  }
+  function renderEditor(){
+    const e=get("editor");e.replaceChildren();
+    if(active==="basic"){
+      sectionTitle(e,"イベント基本情報","公開されるページのタイトル・概要・アクセント色を設定します。");
+      const f=node("div","fields");for(const def of [["title","イベント名"],["slug","イベントID（半角）"],["revision","版番号","number"],["summary","概要","area"]])f.append(field(state,def));
+      f.append(field(state.presentation,["accent","アクセントカラー","color"]));
+      e.append(f,node("div","notice","日本時間（JST）固定。すべての編集はこの画面のメモリ内のみ。"));
+      return;
+    }
+    if(active==="review"){
+      const errs=errors();sectionTitle(e,"入力内容の確認","形式検証は公式情報の正確性や公開許可を保証しません。");
+      e.append(node("div",errs.length?"notice warning":"notice ok",errs.length?`${errs.length}件の形式エラー`:"形式チェックOK"));
+      for(const x of errs)e.append(node("p","error",x));
+      e.append(node("p","muted","公開・サーバー保存・複合ポイント計算は後続工程です。"));
+      const pre=node("pre","json",JSON.stringify(state,null,2));e.append(pre);return;
+    }
+    sectionTitle(e,categories.find(x=>x[0]===active)[1],"項目を追加・編集できます。空欄は未確定情報として扱う項目があります。");
+    const key=active;
+    state[key].forEach((r,index)=>{
+      const c=node("section","record"),h=node("div","record-head");
+      h.append(node("strong","",`項目 ${index+1}`),button("削除",()=>{if(ask("この項目を削除しますか？参照先は必要に応じて修正してください。")){state[key].splice(index,1);if(state.status==="reviewed")state.status="draft";renderEditor();renderNav();mark()}},"danger"));
+      c.append(h);const grid=node("div","fields");
+      grid.append(field(r,["id","項目ID（半角）"]));
+      for(const f of fields[key])grid.append(field(r,f));c.append(grid);
+      if(key==="missions"){
+        c.append(node("h3","","達成報酬"));
+        r.rewards.forEach((rw,ri)=>{
+          const row=node("div","reward-row");
+          row.append(field(rw,["unit","報酬単位","select",units]),field(rw,["amount","1回あたり報酬","number"]),button("削除",()=>{r.rewards.splice(ri,1);renderEditor();mark()},"danger"));c.append(row);
+        });
+        c.append(button("＋ 報酬を追加",()=>{r.rewards.push({unit:"event_pt",amount:null});renderEditor();mark()}));
+      }
+      e.append(c);
+    });
+    e.append(button("＋ 項目を追加",()=>{state[key].push(newRow(key));if(state.status==="reviewed")state.status="draft";renderEditor();renderNav();mark()},"primary add-button"));
+    if(!state[key].length)e.append(node("p","muted","まだ項目がありません。必要な場合のみ追加してください。"));
+  }
+  function renderStatus(){
+    const n=get("status"),err=errors();
+    n.textContent=err.length?`入力チェック：${err.length}件の要修正`:"入力形式：OK";
+    n.className=err.length?"status warning":"status ok";
+    get("dirty").textContent=dirty?"未保存の編集あり":"サンプル／新規入力";
+  }
+  function renderPreview(){
+    const p=get("preview");p.replaceChildren();
+    p.style.setProperty("--accent",/^#[0-9a-f]{6}$/i.test(state.presentation.accent)?state.presentation.accent:"#69c9d0");
+    const hero=node("div","hero");hero.append(node("small","","EVENT GUIDE / PREVIEW"),node("h2","",state.title||"イベント名未入力"),node("p","",state.summary||"イベントの概要"));p.append(hero);
+    const group=(title,items,render)=>{if(!items.length)return;const b=node("section","preview-group");b.append(node("h3","",title));items.forEach(x=>b.append(render(x)));p.append(b)};
+    const tile=(title,desc,note)=>{const b=node("div","preview-tile");b.append(node("strong","",title),node("p","",desc));if(note)b.append(node("small","",note));return b};
+    const date=x=>x?x.slice(0,16).replace("T"," "):"未確定";
+    const certainty=x=>l(x.certainty);
+    const audience=x=>l(x.audience)+" / "+certainty(x);
+    group("開催日程",state.phases,x=>tile(x.name||"日程名未入力",`${date(x.start)} ～ ${date(x.end)}`));
+    group("チーム",state.teams,x=>tile(x.name||"チーム名未入力",""));
+    group("限定ギフト",state.gifts,x=>tile(x.name||"ギフト名未入力",`${fmt(x.coins)}${x.coins===null?"":" コイン"}`,audience(x)));
+    group("ミッション",state.missions,x=>{
+      const b=tile(x.name||"ミッション名未入力",`${l(x.period)} / ${l(x.metric)}：${fmt(x.target)} × ${fmt(x.limit)}回`,audience(x));
+      if(x.note)b.append(node("p","muted",x.note));
+      for(const r of x.rewards)b.append(node("p","reward",`報酬：${fmt(r.amount)} ${l(r.unit)}`));
+      try{const c=giftCost(x,state.gifts.find(g=>g.id===x.giftId));if(c)b.append(node("p","reward",`必要コイン：${fmt(c.coins)}${c.minimum?"（最低額）":""}`));}catch{}
+      return b;
+    });
+    group("ポイントルール",state.pointRules,x=>tile(`${l(x.input)} → ${l(x.output)}`,`換算値：${fmt(x.rate)} / 上限：${fmt(x.cap)}`,`${audience(x)} ${x.note||""}`));
+    group("ボーナスタイム",state.multipliers,x=>tile(`${x.start} ～ ${x.end}`,`${fmt(x.factor)}倍`,`${audience(x)} ${x.note||""}`));
+    group("ランキング・特典",state.rewards,x=>tile(x.name||"特典名未入力",x.description));
+    p.append(node("p","preview-foot","非公開プレビュー｜数値は入力内容を表示しています。"));
+  }
+  function reset(fresh){
+    if(dirty&&!ask("現在の編集内容は保存されません。切り替えますか？"))return;
+    state=copy(sample);
+    if(fresh){state.slug="new-event";state.title="";state.summary="";state.status="draft";for(const key of Object.keys(fields))state[key]=[]}
+    active="basic";dirty=false;renderNav();renderEditor();renderStatus();renderPreview();
+  }
+  get("new").addEventListener("click",()=>reset(true));
+  get("sample").addEventListener("click",()=>reset(false));
+  get("check").addEventListener("click",()=>{active="review";renderNav();renderEditor()});
+  renderNav();renderEditor();renderStatus();renderPreview();
+  return {getState:()=>copy(state),getActive:()=>active};
+})({"schemaVersion":1,"slug":"community-boost-example","title":"COMMUNITY BOOST（設計検証用・抜粋）","timezone":"Asia/Tokyo","revision":1,"status":"draft","summary":"既存コードの条件の一部を使った非公開の設計用サンプル。公式情報の再確認は未実施。","sources":[{"id":"repo-guide","label":"既存 COMMUNITY BOOST コード","locator":"events/community-boost/app.js"}],"phases":[{"id":"main","name":"本戦","start":null,"end":null}],"teams":[],"gifts":[{"phaseIds":["main"],"teamIds":[],"audience":"creator","certainty":"confirmed","sourceIds":["repo-guide"],"id":"hand","name":"ハンドハート","coins":100}],"missions":[{"phaseIds":["main"],"teamIds":[],"audience":"creator","certainty":"confirmed","sourceIds":["repo-guide"],"id":"hand-daily","name":"ハンドハートを100人から受け取る","period":"day","metric":"unique_people","target":100,"limit":1,"giftId":"hand","rewards":[{"unit":"event_pt","amount":100000}],"note":"同じ人から複数個では人数条件を満たさない。"},{"phaseIds":["main"],"teamIds":[],"audience":"creator","certainty":"confirmed","sourceIds":["repo-guide"],"id":"hand-period","name":"ハンドハートを期間中500人から受け取る","period":"event","metric":"unique_people","target":500,"limit":1,"giftId":"hand","rewards":[{"unit":"event_pt","amount":300000}],"note":"同じ人から複数個では人数条件を満たさない。"}],"pointRules":[{"phaseIds":["main"],"teamIds":[],"audience":"creator","certainty":"unknown","sourceIds":["repo-guide"],"id":"diamonds","input":"diamonds","output":"event_pt","rate":null,"cap":null,"capPeriod":null,"note":"このサンプルでは未確定として保持。コインからダイヤを換算しない。"}],"multipliers":[],"rewards":[],"presentation":{"accent":"#69C9D0"}},validateEvent,missionProgress,giftCost,document,window.confirm.bind(window));
+</script></body></html>
