@@ -1,8 +1,72 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kazz Event Navigator | Phase 1-B</title><style>:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e5ebf5;background:#0a101b;--accent:#69c9d0}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7cdbe0;outline-offset:2px}button{border:1px solid #33425b;border-radius:9px;color:#edf4ff;background:#1a2639;padding:9px 13px;font-weight:650}button:hover{border-color:#89a7d8}button.primary{background:#79d4d5;color:#102229;border-color:transparent}button.danger{color:#ffa2a2;background:transparent;border-color:#68434b}button:disabled{opacity:.45;cursor:not-allowed}.top{position:sticky;top:0;z-index:5;background:#101a2a;border-bottom:1px solid #29364a;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;display:grid;place-items:center;background:#79d4d5;color:#102229;font-weight:900;border-radius:11px}.brand h1{margin:0;font-size:20px;letter-spacing:-.4px}.brand small,.muted,.hint{color:#9aabc3}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.status{font-size:12px;border-radius:8px;padding:7px 10px}.ok{color:#9ce5bd;background:#15352c}.warning{color:#ffca91;background:#3a2a20}.layout{display:grid;grid-template-columns:220px minmax(0,1fr) 350px;max-width:1800px;margin:auto;min-height:calc(100vh - 72px)}.sidebar{border-right:1px solid #28354a;background:#101827;padding:18px 12px;position:sticky;top:72px;align-self:start;max-height:calc(100vh - 72px);overflow:auto}.sidebar h2,.preview-label{font-size:11px;letter-spacing:2px;color:#94a5bd;margin:0 0 15px}.nav-button{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#aabbd0;margin:3px 0;padding:11px 9px;font-size:13px}.nav-button.active{background:#1c3744;color:#a9f1ee;border-color:#31545f}.nav-count{color:#99a9bb;font-size:11px}.work{min-width:0;padding:24px}.workbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.workbar small{color:#9aabc3}.editor{background:#131e2e;border:1px solid #2c3b52;border-radius:15px;padding:22px;min-width:0}.editor h2{margin:0 0 8px;font-size:24px}.editor h3{font-size:15px}.editor p{line-height:1.6}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0}.field{min-width:0;display:flex;flex-direction:column;gap:6px}.field-label{font-size:12px;color:#c0cde1;font-weight:700}.field.wide{grid-column:1/-1}input,select,textarea{width:100%;min-width:0;background:#0d1523;color:#edf4ff;border:1px solid #36465e;border-radius:8px;padding:10px 11px}input[type=color]{height:43px;padding:4px}textarea{resize:vertical}.hint{font-size:11px;overflow-wrap:anywhere}.notice{border:1px solid #33445c;border-radius:9px;padding:12px;font-size:13px;line-height:1.6}.record{border:1px solid #344359;border-radius:12px;margin:15px 0;padding:15px;background:#101827}.record-head,.reward-row{display:flex;align-items:center;gap:10px}.record-head{justify-content:space-between}.reward-row .field{flex:1}.reward-row{align-items:end;margin-bottom:9px}.add-button{width:100%;margin-top:9px}.error{color:#ffb0b0;font-size:13px}.json{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1320;border-radius:8px;padding:14px;max-height:500px;overflow:auto}.preview-shell{padding:24px 16px;position:sticky;top:72px;align-self:start;min-width:0}.preview{height:min(720px,calc(100vh - 145px));min-height:240px;overflow:auto;background:#0d1421;border:1px solid #36475c;border-radius:24px;padding:12px;overflow-wrap:anywhere;scrollbar-width:thin}.hero{border-radius:15px;background:linear-gradient(135deg,#1b3242,#152033);border:1px solid var(--accent);padding:18px 14px}.hero small{font-size:10px;font-weight:800;color:var(--accent);letter-spacing:1.5px}.hero h2{margin:10px 0;font-size:22px;line-height:1.2}.hero p{font-size:12px;line-height:1.6;color:#c7d4e5;white-space:pre-wrap}.preview-group{margin:16px 0}.preview-group h3{font-size:13px;color:var(--accent);margin:0 0 7px}.preview-tile{background:#172233;border-radius:10px;padding:12px;margin:7px 0;border:1px solid #29384d}.preview-tile strong{font-size:14px}.preview-tile p,.preview-tile small{font-size:12px;line-height:1.5;white-space:pre-wrap;margin:5px 0;color:#bac8dc}.preview-tile small{font-size:10px}.preview-tile .reward{color:var(--accent)}.preview-foot{color:#91a2b9;font-size:10px;text-align:center;padding:10px}.phase{font-size:11px;color:#a8b9cf;letter-spacing:.8px}.workbar span{font-size:13px;font-weight:700}.bottom-note{font-size:12px;color:#97a9c0;padding:12px 0;line-height:1.5}@media(max-width:1120px){.layout{grid-template-columns:180px minmax(0,1fr) 290px}.work{padding:16px}.editor{padding:15px}.preview-shell{padding:16px 10px}.fields{grid-template-columns:1fr}}@media(max-width:800px){.top{position:static;padding:12px}.layout{display:block}.sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid #28354a;padding:10px}.sidebar h2{display:none}#nav{display:flex;gap:4px;overflow-x:auto}.nav-button{width:auto;flex:none;white-space:nowrap}.work{padding:12px}.preview-shell{position:static;padding:12px}.preview{height:600px;max-height:75vh}.brand h1{font-size:18px}.actions button{font-size:12px}}</style></head>
-<body><header class="top"><div class="brand"><div class="mark" aria-hidden="true">EN</div><div><h1>Event Navigator</h1><small>KazzCompany / ADMIN CONSOLE</small></div></div><div class="actions"><span id="status" role="status" class="status"></span><button id="new" type="button">＋ 新規</button><button id="sample" type="button">サンプル</button><button id="check" class="primary" type="button">入力確認</button><button type="button" disabled title="後続工程">保存・公開（未実装）</button></div></header><main class="layout"><aside class="sidebar"><h2>WORKSPACE</h2><nav id="nav" aria-label="編集項目"></nav></aside><section class="work"><div class="workbar"><span>イベント編集 <small class="phase">PHASE 1-B</small></span><small id="dirty"></small></div><div class="editor" id="editor"></div><p class="bottom-note">開発用ローカル画面。再読み込みで編集内容は消えます。TikTok・Supabaseへの通信、公開、認証、ファイル保存はありません。</p></section><aside class="preview-shell"><h2 class="preview-label">MOBILE PREVIEW / LIVE</h2><div class="preview" id="preview"></div></aside></main>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kazz Event Navigator | Phase 1-C</title><style>:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e5ebf5;background:#0a101b;--accent:#69c9d0}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7cdbe0;outline-offset:2px}button{border:1px solid #33425b;border-radius:9px;color:#edf4ff;background:#1a2639;padding:9px 13px;font-weight:650}button:hover{border-color:#89a7d8}button.primary{background:#79d4d5;color:#102229;border-color:transparent}button.danger{color:#ffa2a2;background:transparent;border-color:#68434b}button:disabled{opacity:.45;cursor:not-allowed}.top{position:sticky;top:0;z-index:5;background:#101a2a;border-bottom:1px solid #29364a;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;display:grid;place-items:center;background:#79d4d5;color:#102229;font-weight:900;border-radius:11px}.brand h1{margin:0;font-size:20px;letter-spacing:-.4px}.brand small,.muted,.hint{color:#9aabc3}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.status{font-size:12px;border-radius:8px;padding:7px 10px}.ok{color:#9ce5bd;background:#15352c}.warning{color:#ffca91;background:#3a2a20}.layout{display:grid;grid-template-columns:220px minmax(0,1fr) 350px;max-width:1800px;margin:auto;min-height:calc(100vh - 72px)}.sidebar{border-right:1px solid #28354a;background:#101827;padding:18px 12px;position:sticky;top:72px;align-self:start;max-height:calc(100vh - 72px);overflow:auto}.sidebar h2,.preview-label{font-size:11px;letter-spacing:2px;color:#94a5bd;margin:0 0 15px}.nav-button{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#aabbd0;margin:3px 0;padding:11px 9px;font-size:13px}.nav-button.active{background:#1c3744;color:#a9f1ee;border-color:#31545f}.nav-count{color:#99a9bb;font-size:11px}.work{min-width:0;padding:24px}.workbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.workbar small{color:#9aabc3}.editor{background:#131e2e;border:1px solid #2c3b52;border-radius:15px;padding:22px;min-width:0}.editor h2{margin:0 0 8px;font-size:24px}.editor h3{font-size:15px}.editor p{line-height:1.6}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0}.field{min-width:0;display:flex;flex-direction:column;gap:6px}.field-label{font-size:12px;color:#c0cde1;font-weight:700}.field.wide{grid-column:1/-1}input,select,textarea{width:100%;min-width:0;background:#0d1523;color:#edf4ff;border:1px solid #36465e;border-radius:8px;padding:10px 11px}input[type=color]{height:43px;padding:4px}textarea{resize:vertical}.hint{font-size:11px;overflow-wrap:anywhere}.notice{border:1px solid #33445c;border-radius:9px;padding:12px;font-size:13px;line-height:1.6}.record{border:1px solid #344359;border-radius:12px;margin:15px 0;padding:15px;background:#101827}.record-head,.reward-row{display:flex;align-items:center;gap:10px}.record-head{justify-content:space-between}.reward-row .field{flex:1}.reward-row{align-items:end;margin-bottom:9px}.add-button{width:100%;margin-top:9px}.error{color:#ffb0b0;font-size:13px}.json{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1320;border-radius:8px;padding:14px;max-height:500px;overflow:auto}.preview-shell{padding:24px 16px;position:sticky;top:72px;align-self:start;min-width:0}.preview{height:min(720px,calc(100vh - 145px));min-height:240px;overflow:auto;background:#0d1421;border:1px solid #36475c;border-radius:24px;padding:12px;overflow-wrap:anywhere;scrollbar-width:thin}.hero{border-radius:15px;background:linear-gradient(135deg,#1b3242,#152033);border:1px solid var(--accent);padding:18px 14px}.hero small{font-size:10px;font-weight:800;color:var(--accent);letter-spacing:1.5px}.hero h2{margin:10px 0;font-size:22px;line-height:1.2}.hero p{font-size:12px;line-height:1.6;color:#c7d4e5;white-space:pre-wrap}.preview-group{margin:16px 0}.preview-group h3{font-size:13px;color:var(--accent);margin:0 0 7px}.preview-tile{background:#172233;border-radius:10px;padding:12px;margin:7px 0;border:1px solid #29384d}.preview-tile strong{font-size:14px}.preview-tile p,.preview-tile small{font-size:12px;line-height:1.5;white-space:pre-wrap;margin:5px 0;color:#bac8dc}.preview-tile small{font-size:10px}.preview-tile .reward{color:var(--accent)}.preview-foot{color:#91a2b9;font-size:10px;text-align:center;padding:10px}.phase{font-size:11px;color:#a8b9cf;letter-spacing:.8px}.workbar span{font-size:13px;font-weight:700}.bottom-note{font-size:12px;color:#97a9c0;padding:12px 0;line-height:1.5}@media(max-width:1120px){.layout{grid-template-columns:180px minmax(0,1fr) 290px}.work{padding:16px}.editor{padding:15px}.preview-shell{padding:16px 10px}.fields{grid-template-columns:1fr}}@media(max-width:800px){.top{position:static;padding:12px}.layout{display:block}.sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid #28354a;padding:10px}.sidebar h2{display:none}#nav{display:flex;gap:4px;overflow-x:auto}.nav-button{width:auto;flex:none;white-space:nowrap}.work{padding:12px}.preview-shell{position:static;padding:12px}.preview{height:600px;max-height:75vh}.brand h1{font-size:18px}.actions button{font-size:12px}}.draft-library{margin-top:22px;border-top:1px solid #344359;padding-top:16px}.draft-card{border:1px solid #33425b;border-radius:9px;padding:8px;margin:7px 0;overflow-wrap:anywhere}.draft-card.selected{border-color:#79d4d5;background:#1b303c}.draft-open{border:0;background:transparent;text-align:left;width:100%;padding:4px;color:#edf4ff;overflow-wrap:anywhere}.draft-card small{display:block}.draft-actions,.backup-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.draft-actions button,.backup-actions button{font-size:11px;padding:6px 8px}.backup-actions button{flex:1 0 100%}.draft-library input[hidden]{display:none}@media(max-width:800px){.draft-library h2{display:block}.backup-actions button{flex:1 0 auto}}</style></head>
+<body><header class="top"><div class="brand"><div class="mark" aria-hidden="true">EN</div><div><h1>Event Navigator</h1><small>KazzCompany / ADMIN CONSOLE</small></div></div><div class="actions"><span id="status" role="status" class="status"></span><button id="new" type="button">＋ 新規</button><button id="sample" type="button">サンプル</button><button id="check" class="primary" type="button">入力確認</button><button id="save" class="primary" type="button">下書き保存</button><button type="button" disabled title="後続工程">公開（未実装）</button></div></header><main class="layout"><aside class="sidebar"><h2>WORKSPACE</h2><nav id="nav" aria-label="編集項目"></nav><section class="draft-library"><h2>LOCAL DRAFTS</h2><p id="library-status" role="status" class="hint"></p><div id="library"></div><div class="backup-actions"><button type="button" id="backup">JSONバックアップ</button><button type="button" id="restore">JSON復元（追加）</button><input type="file" id="restore-file" accept=".json,application/json" hidden></div></section></aside><section class="work"><div class="workbar"><span>イベント編集 <small class="phase">PHASE 1-C</small></span><small id="dirty"></small></div><div class="editor" id="editor"></div><p class="bottom-note">開発用ローカル画面。保存先はこのブラウザのみ。未保存の編集は再読み込みで消えます。定期的にJSONバックアップを取得してください。TikTok・Supabaseへの通信、ログイン、公開はありません。</p></section><aside class="preview-shell"><h2 class="preview-label">MOBILE PREVIEW / LIVE</h2><div class="preview" id="preview"></div></aside></main>
 <script>
 "use strict";
+function createDraftStore(storage, clock=()=>new Date().toISOString(), makeId=()=>crypto.randomUUID()){
+  const key="kazz-event-navigator-drafts-v1", max=100, maxSize=1500000;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+  const str=x=>typeof x==="string";
+  const nullableStr=x=>x===null||str(x);
+  const num=x=>x===null||(typeof x==="number"&&Number.isFinite(x));
+  const strings=x=>Array.isArray(x)&&x.every(str);
+  const scope=x=>str(x.audience)&&str(x.certainty)&&strings(x.phaseIds)&&strings(x.teamIds)&&strings(x.sourceIds);
+  const shapes={
+    sources:x=>str(x.label)&&str(x.locator),
+    phases:x=>str(x.name)&&nullableStr(x.start)&&nullableStr(x.end),
+    teams:x=>str(x.name),
+    gifts:x=>scope(x)&&str(x.name)&&num(x.coins),
+    missions:x=>scope(x)&&str(x.name)&&str(x.period)&&str(x.metric)&&num(x.target)&&num(x.limit)&&nullableStr(x.giftId)&&str(x.note)&&Array.isArray(x.rewards)&&x.rewards.every(y=>object(y)&&str(y.unit)&&num(y.amount)),
+    pointRules:x=>scope(x)&&str(x.input)&&str(x.output)&&num(x.rate)&&num(x.cap)&&nullableStr(x.capPeriod)&&str(x.note),
+    multipliers:x=>scope(x)&&str(x.start)&&str(x.end)&&num(x.factor)&&strings(x.pointRuleIds)&&str(x.note),
+    rewards:x=>str(x.name)&&str(x.description)
+  };
+  function shape(x){
+    if(!object(x)||x.schemaVersion!==1||x.timezone!=="Asia/Tokyo"||!["draft","reviewed"].includes(x.status)||!str(x.slug)||!str(x.title)||!str(x.summary)||!num(x.revision)||!object(x.presentation)||!/^#[0-9a-f]{6}$/i.test(x.presentation.accent))return false;
+    return Object.entries(shapes).every(([k,fn])=>Array.isArray(x[k])&&x[k].length<=500&&x[k].every(y=>object(y)&&str(y.id)&&fn(y)));
+  }
+  function decode(raw){
+    if(!str(raw)||raw.length>maxSize)throw Error("バックアップ／保存データのサイズが上限を超えています。");
+    let d;try{d=JSON.parse(raw)}catch{throw Error("JSON形式が不正です。")}
+    if(!object(d)||d.format!=="kazz-event-navigator-drafts"||d.version!==1||!Array.isArray(d.records)||d.records.length>max)throw Error("対応していないバックアップ形式です。");
+    const ids=new Set();
+    for(const a of d.records){
+      if(!object(a)||!str(a.id)||!/^[a-zA-Z0-9-]{1,100}$/.test(a.id)||ids.has(a.id)||!str(a.updatedAt)||!Number.isFinite(Date.parse(a.updatedAt))||!Number.isSafeInteger(a.version)||a.version<1||!shape(a.event))throw Error("保存データに不正な項目があります。");
+      ids.add(a.id);
+    }
+    return d.records;
+  }
+  function encode(records){const raw=JSON.stringify({format:"kazz-event-navigator-drafts",version:1,records});decode(raw);return raw}
+  function read(){const raw=storage.getItem(key);return raw===null?[]:decode(raw)}
+  function write(records){storage.setItem(key,encode(records));return clone(records)}
+  function freshId(records){for(let i=0;i<10;i++){const id=makeId();if(!records.some(x=>x.id===id))return id}throw Error("IDの生成に失敗しました。")}
+  function save(event,id=null,expected=null){
+    if(!shape(event))throw Error("下書きの構造を確認してください。");
+    const rows=read(),old=rows.find(x=>x.id===id);
+    if(id&&(!old||old.version!==expected))throw Error("別の画面で更新・削除されています。再読込してから編集してください。");
+    const rec={id:old?old.id:freshId(rows),version:old?old.version+1:1,updatedAt:clock(),event:clone(event)};
+    if(old)rows[rows.indexOf(old)]=rec;else rows.push(rec);
+    write(rows);return clone(rec);
+  }
+  function remove(id,expected){const rows=read(),old=rows.find(x=>x.id===id);if(!old||old.version!==expected)throw Error("別の画面で変更されています。");write(rows.filter(x=>x.id!==id))}
+  function duplicate(id,expected){
+    const rows=read(),old=rows.find(x=>x.id===id);if(!old||old.version!==expected)throw Error("別の画面で変更されています。");
+    const event=clone(old.event);event.title=(event.title||"名称未設定").slice(0,114)+"（複製）";event.status="draft";event.revision=1;
+    const base=/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(event.slug)?event.slug:"new-event";let n=1;do{event.slug=base+"-copy"+(n===1?"":"-"+n);n++}while(rows.some(x=>x.event.slug===event.slug));
+    const rec={id:freshId(rows),version:1,updatedAt:clock(),event};rows.push(rec);write(rows);return clone(rec);
+  }
+  function backup(){return encode(read())}
+  function restore(raw){
+    const incoming=decode(raw),rows=read();
+    for(const item of incoming){
+      const rec=clone(item);
+      rec.id=freshId(rows);rec.version=1;rec.updatedAt=clock();rec.event.status="draft";rows.push(rec);
+    }
+    write(rows);return incoming.length;
+  }
+  return {read,save,remove,duplicate,backup,restore,shape,key};
+}
 function validateEvent(e) {
   const errors=[];
   const check=(ok,msg)=>{if(!ok)errors.push(msg)};
@@ -122,7 +186,8 @@ function giftCost(m,gift) {
   const l=x=>labels[x]||x;
   const units=["event_pt","support_pt","vote_ticket","special_ticket","lottery_pt"];
   const categories=[["basic","基本情報","01"],["sources","資料・出典","02"],["phases","開催日程","03"],["teams","チーム","04"],["gifts","限定ギフト","05"],["missions","ミッション","06"],["pointRules","ポイントルール","07"],["multipliers","ボーナスタイム","08"],["rewards","ランキング・特典","09"],["review","入力確認","10"]];
-  let state=copy(sample),active="basic",dirty=false;
+  let state=copy(sample),active="basic",dirty=false,current=null;
+  const store=createDraftStore({getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)});
   const scope=[["audience","対象","select",["creator","viewer"]],["certainty","確認状態","select",["confirmed","provisional","conflict","unknown"]],["phaseIds","対象日程ID（空欄＝全対象）","refs","phases"],["teamIds","対象チームID（空欄＝全対象）","refs","teams"],["sourceIds","出典ID（必須）","refs","sources"]];
   const fields={
     sources:[["label","資料名"],["locator","資料の位置・出典","area"]],
@@ -151,7 +216,7 @@ function giftCost(m,gift) {
     schemaVersion:"データ形式のバージョンが不正です",slug:"イベントIDは半角小文字・数字・ハイフンで入力",title:"イベント名を1～120文字で入力",revision:"版番号は正の整数",timezone:"タイムゾーンは日本時間",summary:"概要を入力", "presentation accent":"アクセント色を#RRGGBBで指定"
   };
   function errors(){try{return validateEvent(state).map(x=>messages[x]||x)}catch{return ["データ形式を確認してください"]}}
-  function mark(){dirty=true;renderPreview();renderStatus();if(active==="review")renderEditor()}
+  function mark(){dirty=true;state.status="draft";renderPreview();renderStatus();if(active==="review")renderEditor()}
   function field(obj,def){
     const [key,label,kind="text",options]=def;
     const wrap=node("label","field"+(kind==="area"||kind==="refs"?" wide":""));
@@ -201,14 +266,14 @@ function giftCost(m,gift) {
       sectionTitle(e,"イベント基本情報","公開されるページのタイトル・概要・アクセント色を設定します。");
       const f=node("div","fields");for(const def of [["title","イベント名"],["slug","イベントID（半角）"],["revision","版番号","number"],["summary","概要","area"]])f.append(field(state,def));
       f.append(field(state.presentation,["accent","アクセントカラー","color"]));
-      e.append(f,node("div","notice","日本時間（JST）固定。すべての編集はこの画面のメモリ内のみ。"));
+      e.append(f,node("div","notice","日本時間（JST）固定。下書き保存で端末内に保存できます。"));
       return;
     }
     if(active==="review"){
       const errs=errors();sectionTitle(e,"入力内容の確認","形式検証は公式情報の正確性や公開許可を保証しません。");
       e.append(node("div",errs.length?"notice warning":"notice ok",errs.length?`${errs.length}件の形式エラー`:"形式チェックOK"));
       for(const x of errs)e.append(node("p","error",x));
-      e.append(node("p","muted","公開・サーバー保存・複合ポイント計算は後続工程です。"));
+      e.append(node("p","muted","公開・サーバー保存・複合ポイント計算は後続工程です。形式エラーが残っていても下書き保存できます。"));
       const pre=node("pre","json",JSON.stringify(state,null,2));e.append(pre);return;
     }
     sectionTitle(e,categories.find(x=>x[0]===active)[1],"項目を追加・編集できます。空欄は未確定情報として扱う項目があります。");
@@ -236,7 +301,7 @@ function giftCost(m,gift) {
     const n=get("status"),err=errors();
     n.textContent=err.length?`入力チェック：${err.length}件の要修正`:"入力形式：OK";
     n.className=err.length?"status warning":"status ok";
-    get("dirty").textContent=dirty?"未保存の編集あり":"サンプル／新規入力";
+    get("dirty").textContent=dirty?"未保存の編集あり":current?"端末内保存済み":"サンプル／新規入力";
   }
   function renderPreview(){
     const p=get("preview");p.replaceChildren();
@@ -262,16 +327,54 @@ function giftCost(m,gift) {
     group("ランキング・特典",state.rewards,x=>tile(x.name||"特典名未入力",x.description));
     p.append(node("p","preview-foot","非公開プレビュー｜数値は入力内容を表示しています。"));
   }
+
+  function libraryMessage(message,bad=false){const el=get("library-status");el.textContent=message;el.className=bad?"error":"hint";}
+  function canLeave(){return !dirty||ask("未保存の編集があります。破棄して切り替えますか？")}
+  function loadRecord(rec){state=copy(rec.event);current={id:rec.id,version:rec.version};active="basic";dirty=false;renderNav();renderEditor();renderStatus();renderPreview();renderLibrary();}
+  function runLibrary(fn){try{return fn()}catch(err){libraryMessage(err.message||"端末保存に失敗しました。JSONバックアップをご確認ください。",true);return null}}
+  function renderLibrary(){
+    const root=get("library");root.replaceChildren();
+    runLibrary(()=>{
+      const rows=store.read().sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+      get("backup").disabled=!rows.length;
+      if(!rows.length)root.append(node("p","hint","保存済みの下書きはありません。"));
+      for(const rec of rows){
+        const card=node("article","draft-card"+(current?.id===rec.id?" selected":""));
+        const open=button(rec.event.title||"名称未設定",()=>{if(canLeave())loadRecord(rec)},"draft-open");
+        card.append(open,node("small","hint",rec.event.slug+" / "+new Date(rec.updatedAt).toLocaleString("ja-JP")));
+        const actions=node("div","draft-actions");
+        actions.append(button("複製",()=>{if(!canLeave())return;runLibrary(()=>{const result=store.duplicate(rec.id,rec.version);loadRecord(result);libraryMessage("複製しました。")})}),button("削除",()=>{if(current?.id===rec.id&&dirty&&!canLeave())return;if(!ask("この端末の下書きを削除しますか？"))return;runLibrary(()=>{store.remove(rec.id,rec.version);if(current?.id===rec.id){current=null;dirty=true;renderStatus()}renderLibrary();libraryMessage("削除しました。")})},"danger"));
+        card.append(actions);root.append(card);
+      }
+      libraryMessage(rows.length+"件の下書き（端末内）");
+    });
+  }
+  function setupLibrary(){
+    get("save").addEventListener("click",()=>runLibrary(()=>{
+      const rec=store.save(state,current?.id??null,current?.version??null);current={id:rec.id,version:rec.version};dirty=false;renderStatus();renderLibrary();libraryMessage("下書きを保存しました。");
+    }));
+    get("backup").addEventListener("click",()=>runLibrary(()=>{
+      const raw=store.backup(),url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));const a=node("a");a.href=url;a.download="kazz-event-navigator-backup-"+new Date().toISOString().slice(0,10)+".json";doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);libraryMessage("バックアップを作成しました。");
+    }));
+    get("restore").addEventListener("click",()=>get("restore-file").click());
+    get("restore-file").addEventListener("change",async()=>{
+      const file=get("restore-file").files?.[0];get("restore-file").value="";if(!file)return;
+      try{if(file.size>6000000)throw Error("ファイルが大きすぎます。");const raw=await file.text();if(!ask("バックアップを追加しますか？現在の下書きは上書きしません。"))return;const count=store.restore(raw);renderLibrary();libraryMessage(count+"件の下書きを追加しました。")}catch(err){libraryMessage(err.message||"復元に失敗しました。",true)}
+    });
+    window.addEventListener("beforeunload",event=>{if(dirty){event.preventDefault();event.returnValue="";}});
+    window.addEventListener("storage",event=>{if(event.key===store.key||event.key===null){renderLibrary();libraryMessage("別の画面で保存内容が変更されました。編集前に一覧から開き直してください。")}});
+  }
+
   function reset(fresh){
     if(dirty&&!ask("現在の編集内容は保存されません。切り替えますか？"))return;
-    state=copy(sample);
+    state=copy(sample);current=null;
     if(fresh){state.slug="new-event";state.title="";state.summary="";state.status="draft";for(const key of Object.keys(fields))state[key]=[]}
-    active="basic";dirty=false;renderNav();renderEditor();renderStatus();renderPreview();
+    active="basic";dirty=false;renderNav();renderEditor();renderStatus();renderPreview();renderLibrary();
   }
   get("new").addEventListener("click",()=>reset(true));
   get("sample").addEventListener("click",()=>reset(false));
   get("check").addEventListener("click",()=>{active="review";renderNav();renderEditor()});
-  renderNav();renderEditor();renderStatus();renderPreview();
+  setupLibrary();renderNav();renderEditor();renderStatus();renderPreview();renderLibrary();
   return {getState:()=>copy(state),getActive:()=>active};
 })({"schemaVersion":1,"slug":"community-boost-example","title":"COMMUNITY BOOST（設計検証用・抜粋）","timezone":"Asia/Tokyo","revision":1,"status":"draft","summary":"既存コードの条件の一部を使った非公開の設計用サンプル。公式情報の再確認は未実施。","sources":[{"id":"repo-guide","label":"既存 COMMUNITY BOOST コード","locator":"events/community-boost/app.js"}],"phases":[{"id":"main","name":"本戦","start":null,"end":null}],"teams":[],"gifts":[{"phaseIds":["main"],"teamIds":[],"audience":"creator","certainty":"confirmed","sourceIds":["repo-guide"],"id":"hand","name":"ハンドハート","coins":100}],"missions":[{"phaseIds":["main"],"teamIds":[],"audience":"creator","certainty":"confirmed","sourceIds":["repo-guide"],"id":"hand-daily","name":"ハンドハートを100人から受け取る","period":"day","metric":"unique_people","target":100,"limit":1,"giftId":"hand","rewards":[{"unit":"event_pt","amount":100000}],"note":"同じ人から複数個では人数条件を満たさない。"},{"phaseIds":["main"],"teamIds":[],"audience":"creator","certainty":"confirmed","sourceIds":["repo-guide"],"id":"hand-period","name":"ハンドハートを期間中500人から受け取る","period":"event","metric":"unique_people","target":500,"limit":1,"giftId":"hand","rewards":[{"unit":"event_pt","amount":300000}],"note":"同じ人から複数個では人数条件を満たさない。"}],"pointRules":[{"phaseIds":["main"],"teamIds":[],"audience":"creator","certainty":"unknown","sourceIds":["repo-guide"],"id":"diamonds","input":"diamonds","output":"event_pt","rate":null,"cap":null,"capPeriod":null,"note":"このサンプルでは未確定として保持。コインからダイヤを換算しない。"}],"multipliers":[],"rewards":[],"presentation":{"accent":"#69C9D0"}},validateEvent,missionProgress,giftCost,document,window.confirm.bind(window));
 </script></body></html>

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createDraftStore} from '../events/navigator/draft-store.mjs';
+const sample=JSON.parse(readFileSync(new URL('../events/navigator/sample.json',import.meta.url),'utf8'));
+const setup=()=>{let raw=null,n=0;const storage={getItem:()=>raw,setItem:(k,v)=>raw=v};return {store:createDraftStore(storage,()=>new Date(0).toISOString(),()=>`draft-${++n}`),setRaw:v=>raw=v,getRaw:()=>raw}};
+test('save incomplete, update, reject stale update',()=>{const {store}=setup();const a=store.save({...sample,title:''});assert.equal(store.read()[0].event.title,'');const b=store.save(sample,a.id,a.version);assert.equal(b.version,2);assert.throws(()=>store.save(sample,a.id,a.version));});
+test('duplicate, merge backup, delete only selected',()=>{const {store}=setup();const a=store.save(sample);const b=store.duplicate(a.id,a.version);assert.notEqual(b.id,a.id);assert.notEqual(b.event.slug,a.event.slug);assert.equal(store.restore(store.backup()),2);store.remove(b.id,b.version);assert.equal(store.read().length,3)});
+test('malformed restore and corruption do not overwrite',()=>{const {store,setRaw,getRaw}=setup();store.save(sample);const old=getRaw();assert.throws(()=>store.restore('{}'));assert.equal(getRaw(),old);setRaw('broken');assert.throws(()=>store.save(sample));assert.equal(getRaw(),'broken')});
+test('reject malformed data and quota failure',()=>{const {store}=setup();assert.throws(()=>store.save({...sample,missions:[null]}));const fail=createDraftStore({getItem:()=>null,setItem:()=>{throw Error('quota')}},()=>new Date(0).toISOString(),()=>'draft-1');assert.throws(()=>fail.save(sample))});
