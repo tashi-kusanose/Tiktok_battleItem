@@ -1,0 +1,1 @@
+Gift cards in one responsive grid (3 columns from 350px, 2 below), only the grid scrolls if necessary. Missions nested audience → period → exact team group, redundant single choices omitted, same mission card pager. Source data/schema unchanged. Both public and preview renderer use the new template. CSS-only; 17 JS checks passed; browser layout not verified.
