@@ -6,6 +6,9 @@ export function mountTracker(event,{scope,preview=false}={}){
  const storageKey="kazz-navigator-tracker-v1:"+scope;
  let counts=Object.create(null),saved=true;
  try{const raw=JSON.parse(localStorage.getItem(storageKey)||"{}");if(raw&&typeof raw==="object"&&!Array.isArray(raw))for(const [k,v] of Object.entries(raw))if(Number.isSafeInteger(v)&&v>=0&&v<=999999999)counts[k]=v}catch{saved=false}
+ const summaryKey="kazz-navigator-summary-v1:"+scope;
+ let records=Object.create(null),summarySaved=true;
+ try{const raw=JSON.parse(localStorage.getItem(summaryKey)||"{}");if(raw&&typeof raw==="object"&&!Array.isArray(raw))for(const [k,v] of Object.entries(raw)){if(v&&typeof v==="object"&&!Array.isArray(v))records[k]=v}}catch{summarySaved=false}
  let history=[],step=5,mode="list",section="progress",focusId="",today=jstDay(),closed=false;
  const audience=event.missions.some(m=>m.audience==="creator")?"creator":"viewer";
  const f={audience,team:event.teams[0]?.id||"",phase:event.phases[0]?.id||"",period:event.missions.some(m=>m.audience===audience&&m.period==="day")?"day":event.missions.find(m=>m.audience===audience)?.period||"day",day:today};
@@ -25,6 +28,13 @@ export function mountTracker(event,{scope,preview=false}={}){
  d.append(el("strong","",m.name),display);
  for(const k of ["1","2","3","4","5","6","7","8","9","クリア","0","⌫"]){pad.append(btn(k,()=>{if(k==="クリア"){digits="";replace=false}else if(k==="⌫"){digits=digits.slice(0,-1);replace=false}else{digits=(replace?k:digits+k).replace(/^0+(?=\d)/,"").slice(0,9);replace=false}display.textContent=digits||"0"}))}
  const row=el("div","kt-switch");row.append(btn("取消",()=>d.close()),btn("確定",()=>{change(m,Number(digits)||0);d.close()},"kt-primary"));d.append(pad,row);doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})};
+ const summaryRecordKey=()=>JSON.stringify([event.slug,event.revision,section,f.audience,f.team,f.period,f.period==="event"?"event":f.phase,section==="actual"&&f.period==="day"?f.day:""]);
+ const record=()=>records[summaryRecordKey()]||{};
+ const updateRecord=(field,value)=>{const key=summaryRecordKey(),next={...record()};if(value===null)delete next[field];else next[field]=value;records[key]=next;try{localStorage.setItem(summaryKey,JSON.stringify(records));summarySaved=true}catch{summarySaved=false}render()};
+ const openSummaryPad=(field,label)=>{let digits=Number.isSafeInteger(record()[field])?String(record()[field]):"",replace=true;const d=el("dialog","kt-keypad"),display=el("div","kt-digits",digits||"未入力"),pad=el("div","kt-pad");
+ d.append(el("strong","",label),display);
+ for(const k of ["1","2","3","4","5","6","7","8","9","クリア","0","⌫"]){pad.append(btn(k,()=>{if(k==="クリア"){digits="";replace=false}else if(k==="⌫"){digits=digits.slice(0,-1);replace=false}else{digits=(replace?k:digits+k).replace(/^0+(?=\d)/,"").slice(0,12);replace=false}display.textContent=digits||"未入力"}))}
+ const actions=el("div","kt-switch");actions.append(btn("取消",()=>d.close()),btn("確定",()=>{d.close();updateRecord(field,digits===""?null:Number(digits))},"kt-primary"));d.append(pad,actions);doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal()};
  const showCopy=async text=>{try{await navigator.clipboard.writeText(text);status.textContent="残りのミッションをコピーしました。"}catch{const d=el("dialog","kt-keypad"),area=el("textarea");area.value=text;area.readOnly=true;d.append(el("strong","","コピー用テキスト"),area,btn("閉じる",()=>d.close()));doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();area.select()}};
  function render(){
   if(closed)return;
@@ -45,17 +55,27 @@ export function mountTracker(event,{scope,preview=false}={}){
    title.firstChild.textContent=section==="fixed"?"事前指標":"実績集計";
    status.textContent=(section==="fixed"?"全達成時の固定値・進捗と連動しません":"手動記録に基づく換算・公式実績ではありません");
    if(!rows.length){list.append(el("p","kt-empty","該当するミッションはありません。"));return}
-   const result=summarize(event,rows,f,section==="actual"?get:null);
-   const add=(name,value,unit,note)=>{const card=el("article","kt-card");card.append(el("strong","",name),el("strong","",fmt(value)+(value===null?"":" "+unit)));if(note)card.append(el("small","",note));list.append(card)};
-   add(section==="fixed"?"全達成時の必要総コイン数（ギフト個数条件）":"入力ギフト個数からの換算実績",result.coins,"コイン",section==="fixed"?"対象・期間・チームごとの固定値。人数等の条件は別途確認。":"受取総コイン数とは異なります。");
-   add(section==="fixed"?"全達成時のギフトポイント":"獲得ギフトポイント",result.giftPoints,"pt");
-   add(section==="fixed"?"ミッションボーナス":"獲得ミッション報酬",result.rewards.event_pt,"pt","共有上限が不明な場合は集計しません。");
-   add("合計イベントポイント",result.totalPoints,"pt");
+   const fixed=section==="fixed",entry=record();
+   const observed=m=>Object.hasOwn(counts,countKey(m,f))?get(m):null;
+   const result=summarize(event,rows,f,fixed?null:observed,entry);
+   const add=(name,value,unit,note,field)=>{const card=el("article","kt-card");card.append(el("strong","",name),el("strong","",fmt(value)+(value===null?"":" "+unit)));if(note)card.append(el("small","",note));if(field)card.append(btn(Number.isSafeInteger(entry[field])?"入力値を修正・解除":"確認済み数値を入力",()=>openSummaryPad(field,name)));list.append(card);return card};
+   status.textContent+=(summarySaved?"｜集計設定は端末内保存":"｜集計設定の保存不可");
+   add(fixed?"全達成時の必要総コイン数（ギフト個数条件）":"入力ギフト個数からの換算実績",result.coins,"コイン",fixed?"進捗とは独立した固定値。人数等の条件は別途確認。":"入力したミッションのギフトのみ。実際の総コイン数とは異なります。");
+   if(!fixed)add(f.audience==="creator"?"実際に受け取ったコイン数":"実際に送ったコイン数",result.actualCoins,"コイン","確認した実績を別途入力。換算値とは合算しません。","actualCoins");
+   for(const minimum of result.minimums)add(minimum.name+"｜最低目安",minimum.coins,"コイン","人数条件の最低目安。必要総コイン数に加算しません。");
+   const gp=add(fixed?"全達成時のギフトポイント":"獲得ギフトポイント",result.giftPoints,"pt",result.pointBasis==="manual"?"確認済みの手入力値":result.pointBasis==="verified_rate"?"確認した単一換算率による試算":"適用条件が不明なら未確定。公式資料・結果の確認値も入力可能。","giftPoints");
+   if(result.simpleRule){const active=entry.rateKey===result.simpleRule.key;gp.append(el("small","", "候補：1コイン "+fmt(result.simpleRule.rate)+" pt"+(result.simpleRule.note?"｜"+result.simpleRule.note:"")),btn(active?"換算率の確認を解除":"この換算率で試算",()=>{if(active){updateRecord("rateKey",null);return}if(window.confirm("全ての対象ギフトにこの換算率が適用され、追加倍率・上限・会員条件による差がないことを公式資料で確認しましたか？"))updateRecord("rateKey",result.simpleRule.key)}))}
+   add(fixed?"ミッションボーナス":"獲得ミッション報酬",result.bonusPoints,"pt",Number.isSafeInteger(entry.bonusPoints)?"確認済みの手入力値":"共有上限が不明な場合は個別試算のみ。確認値を入力できます。","bonusPoints");
+   const total=add("合計イベントポイント（試算）",result.totalPoints,"pt","同じランキング・集計期間で重複なく加算できる場合のみ。");
+   total.append(btn(entry.combine===true?"合算条件の確認を解除":"合算条件を確認",()=>{if(entry.combine===true){updateRecord("combine",null);return}if(window.confirm("ギフトポイントとミッションボーナスは同じランキング・期間のポイントで、重複せず加算できることを確認しましたか？"))updateRecord("combine",true)}));
    for(const unit of ["support_pt","lottery_pt","vote_ticket","special_ticket"]){
     if(rows.some(m=>m.rewards.some(r=>r.unit===unit)))add(rewardNames[unit],result.rewards[unit],unit.includes("ticket")?"枚":"pt");
    }
+   const detail=el("article","kt-card");detail.append(el("strong","","ミッション別報酬（個別試算）"));
+   for(const m of result.details)detail.append(el("small","",m.name+"｜"+m.rewards.map(r=>(rewardNames[r.unit]||r.unit)+" "+fmt(r.amount)).join(" / ")));
+   list.append(detail);
    if(result.reasons.length)list.append(el("p","kt-note",result.reasons.join("。")));
-   foot.append(el("small","kt-footnote","未確定の数値は推測しません。集計対象は現在選択中のミッションです。"));
+   foot.append(el("small","kt-footnote","未確定の数値は推測しません。集計対象は現在選択中の条件です。手入力は進捗記録とは別保存。"));
    list.scrollTop=0;return;
   }
   title.firstChild.textContent="ミッション進捗管理";
