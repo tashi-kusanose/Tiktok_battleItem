@@ -1,0 +1,2 @@
+# Phase 4-B gift cost
+Remaining count multiplied by registered unit price; unique/occurrence counts marked minimum estimate; provisional conditions marked, null inputs not guessed. Separate cost popup lists selected scope, partial totals only if no known duplicate gift conditions; no full-event guarantee, shared caps/multipliers not modeled. Existing tracker counts/storage unchanged. 18 code checks. Actual mobile UI unverified. No data writes.

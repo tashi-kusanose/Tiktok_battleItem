@@ -1,4 +1,4 @@
-import {progress,jstDay,filterMissions,countKey,copyRemaining} from "./tracker-model.mjs";
+import {progress,jstDay,filterMissions,countKey,copyRemaining,remainingGiftCost,giftCostSummary} from "./tracker-model.mjs";
 export function mountTracker(event,{scope,preview=false}={}){
  const doc=document,el=(tag,cls,text)=>{const x=doc.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x},btn=(label,fn,cls="")=>{const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b};
  if(!event.missions.length)return;
@@ -24,6 +24,22 @@ export function mountTracker(event,{scope,preview=false}={}){
  d.append(el("strong","",m.name),display);
  for(const k of ["1","2","3","4","5","6","7","8","9","クリア","0","⌫"]){pad.append(btn(k,()=>{if(k==="クリア"){digits="";replace=false}else if(k==="⌫"){digits=digits.slice(0,-1);replace=false}else{digits=(replace?k:digits+k).replace(/^0+(?=\d)/,"").slice(0,9);replace=false}display.textContent=digits||"0"}))}
  const row=el("div","kt-switch");row.append(btn("取消",()=>d.close()),btn("確定",()=>{change(m,Number(digits)||0);d.close()},"kt-primary"));d.append(pad,row);doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})};
+ const costText=c=>c.kind==="done"?"残り 0コイン"+(c.provisional?"（暫定）":""):c.kind==="quantity"||c.kind==="minimum"?(c.kind==="minimum"?"最低目安 ":"残り試算 ")+fmt(c.coins)+"コイン"+(c.provisional?"（暫定）":""):c.kind==="unknown-price"?"ギフト単価未登録":c.kind==="unknown-target"?"全達成数未確定":c.kind==="unknown-gift"?"対象ギフト未設定":"計算不可";
+ const openCost=rows=>{
+  const result=giftCostSummary(event,rows,counts,f),d=el("dialog","kt-keypad kt-cost-dialog"),heading=el("div","kt-cost-heading");
+  heading.append(el("strong","","必要コイン数"),btn("閉じる ×",()=>d.close()));d.append(heading);
+  const summary=el("div","kt-cost-summary");
+  if(!result.entries.length)summary.append(el("strong","","対象ギフトミッションなし"));
+  else if(result.overlaps.length)summary.append(el("small","","同じギフトの条件が重複するため、合計は表示しません。"));
+  else if(result.known&&result.subtotal!==null){summary.append(el("small","",result.complete?(result.minimum?"必要コインの最低目安":"ギフト条件の単純合計"):"計算可能な条件のみの小計"),el("strong","",fmt(result.subtotal)+" コイン"+(result.provisional?"（暫定）":"")))}
+  else summary.append(el("strong","","必要コイン未確定"));
+  if(result.unknown)summary.append(el("small","","未確定 "+result.unknown+"件を合計から除外"));
+  if(result.nonGift)summary.append(el("small","","ギフト以外の条件 "+result.nonGift+"件は対象外"));
+  d.append(summary);
+  for(const e of result.entries){const c=e.cost,card=el("article","kt-cost-entry");card.append(el("strong","",e.mission.name),el("small","",e.gift?e.gift.name+"｜単価 "+fmt(e.gift.coins)+"コイン":"対象ギフト未設定"),el("span","",c.remaining==null?"残り必要数：未確定":"残り必要数："+fmt(c.remaining)+(units[e.mission.metric]||"")),el("strong","kt-cost-value",costText(c)));d.append(card)}
+  d.append(el("small","kt-cost-note","選択中の対象・期間・チームの進捗から試算。人数条件は各1個を受け取る等の最低目安。重複・共有上限・ギフト倍率等は未考慮。"));
+  doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();
+ };
  const showCopy=async text=>{try{await navigator.clipboard.writeText(text);status.textContent="残りのミッションをコピーしました。"}catch{const d=el("dialog","kt-keypad"),area=el("textarea");area.value=text;area.readOnly=true;d.append(el("strong","","コピー用テキスト"),area,btn("閉じる",()=>d.close()));doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();area.select()}};
  function render(){
   if(closed)return;
@@ -39,7 +55,7 @@ export function mountTracker(event,{scope,preview=false}={}){
   if(event.phases.length>1)scopeRow.append(select("日程",event.phases.map(t=>[t.id,t.name]),f.phase,v=>f.phase=v));
   if(f.period==="day"){const l=el("label","kt-select"),d=el("input");d.type="date";d.value=f.day;d.addEventListener("change",()=>{if(d.value){f.day=d.value;render()}});l.append(el("span","","集計日（JST・手動選択）"),d);scopeRow.append(l)}
   filters.append(scopeRow);
-  const options=el("div","kt-options");options.append(switches([["list","一覧"],["focus","集中"]],mode,v=>mode=v),switches([["5","+5"],["10","+10"],["50","+50"]],String(step),v=>step=Number(v)));filters.append(options);
+  const options=el("div","kt-options");options.append(switches([["list","一覧"],["focus","集中"]],mode,v=>mode=v),switches([["5","+5"],["10","+10"],["50","+50"]],String(step),v=>step=Number(v)));filters.append(options);const costButton=btn("必要コイン数を確認",()=>openCost(rows),"kt-cost-open");costButton.disabled=!rows.some(m=>["gift_quantity","unique_people","person_occurrences"].includes(m.metric));filters.append(costButton);
   const assessed=rows.map(m=>progress(m,get(m))),known=assessed.filter(p=>p.total!==null),done=known.filter(p=>p.remaining===0).length;
   status.textContent=(saved?"端末内に保存":"保存不可・この画面のみ")+"｜"+done+"/"+known.length+"件 全達成"+(assessed.some(p=>p.provisional)?"（暫定含む）":"")+(known.length<rows.length?"｜全達成数未確定 "+(rows.length-known.length)+"件":"");
   if(!rows.length)list.append(el("p","kt-empty","この条件に該当するミッションはありません。"));
@@ -54,7 +70,7 @@ export function mountTracker(event,{scope,preview=false}={}){
    const controls=el("div","kt-count"),minus=btn("−1",()=>change(m,n-1)),value=btn(fmt(n)+unit,()=>openKeypad(m),"kt-value");minus.disabled=n===0;value.setAttribute("aria-label",m.name+"の達成数を修正");
    controls.append(minus,value,btn("+1",()=>change(m,n+1),"kt-primary"),btn("+"+step,()=>change(m,n+step),"kt-primary"));
    const rewards=p.rewards.map(r=>(rewardNames[r.unit]||r.unit)+" "+fmt(r.amount)+" / "+fmt(r.maximum)).join("｜");
-   card.append(top,info,bar,controls,el("small","kt-reward","報酬試算："+rewards));
+   card.append(top,info,bar,controls,el("small","kt-reward","報酬試算："+rewards));const cost=remainingGiftCost(m,event.gifts.find(g=>g.id===m.giftId),n);if(cost.kind!=="not-gift")card.append(el("small","kt-cost-line",costText(cost)));
    if(m.metric==="unique_people")card.append(el("small","kt-note","異なる視聴者の人数を入力（同じ人の重複に注意）"));
    if(mode==="focus"&&m.note)card.append(el("p","kt-note",m.note));
    list.append(card);
