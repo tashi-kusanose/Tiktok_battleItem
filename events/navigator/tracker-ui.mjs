@@ -1,11 +1,12 @@
 import {progress,jstDay,filterMissions,countKey,copyRemaining} from "./tracker-model.mjs";
+import {summarize} from "./summary-model.mjs";
 export function mountTracker(event,{scope,preview=false}={}){
  const doc=document,el=(tag,cls,text)=>{const x=doc.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x},btn=(label,fn,cls="")=>{const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b};
  if(!event.missions.length)return;
  const storageKey="kazz-navigator-tracker-v1:"+scope;
  let counts=Object.create(null),saved=true;
  try{const raw=JSON.parse(localStorage.getItem(storageKey)||"{}");if(raw&&typeof raw==="object"&&!Array.isArray(raw))for(const [k,v] of Object.entries(raw))if(Number.isSafeInteger(v)&&v>=0&&v<=999999999)counts[k]=v}catch{saved=false}
- let history=[],step=5,mode="list",focusId="",today=jstDay(),closed=false;
+ let history=[],step=5,mode="list",section="progress",focusId="",today=jstDay(),closed=false;
  const audience=event.missions.some(m=>m.audience==="creator")?"creator":"viewer";
  const f={audience,team:event.teams[0]?.id||"",phase:event.phases[0]?.id||"",period:event.missions.some(m=>m.audience===audience&&m.period==="day")?"day":event.missions.find(m=>m.audience===audience)?.period||"day",day:today};
  const units={gift_quantity:"個",unique_people:"人",person_occurrences:"人（延べ）",likes:"いいね",follows:"件",minutes:"分",visits:"回",comments:"件",manual:"回"};
@@ -39,6 +40,25 @@ export function mountTracker(event,{scope,preview=false}={}){
   if(event.phases.length>1)scopeRow.append(select("日程",event.phases.map(t=>[t.id,t.name]),f.phase,v=>f.phase=v));
   if(f.period==="day"){const l=el("label","kt-select"),d=el("input");d.type="date";d.value=f.day;d.addEventListener("change",()=>{if(d.value){f.day=d.value;render()}});l.append(el("span","","集計日（JST・手動選択）"),d);scopeRow.append(l)}
   filters.append(scopeRow);
+  filters.append(switches([["fixed","事前指標"],["progress","進捗管理"],["actual","実績集計"]],section,v=>section=v));
+  if(section!=="progress"){
+   title.firstChild.textContent=section==="fixed"?"事前指標":"実績集計";
+   status.textContent=(section==="fixed"?"全達成時の固定値・進捗と連動しません":"手動記録に基づく換算・公式実績ではありません");
+   if(!rows.length){list.append(el("p","kt-empty","該当するミッションはありません。"));return}
+   const result=summarize(event,rows,f,section==="actual"?get:null);
+   const add=(name,value,unit,note)=>{const card=el("article","kt-card");card.append(el("strong","",name),el("strong","",fmt(value)+(value===null?"":" "+unit)));if(note)card.append(el("small","",note));list.append(card)};
+   add(section==="fixed"?"全達成時の必要総コイン数（ギフト個数条件）":"入力ギフト個数からの換算実績",result.coins,"コイン",section==="fixed"?"対象・期間・チームごとの固定値。人数等の条件は別途確認。":"受取総コイン数とは異なります。");
+   add(section==="fixed"?"全達成時のギフトポイント":"獲得ギフトポイント",result.giftPoints,"pt");
+   add(section==="fixed"?"ミッションボーナス":"獲得ミッション報酬",result.rewards.event_pt,"pt","共有上限が不明な場合は集計しません。");
+   add("合計イベントポイント",result.totalPoints,"pt");
+   for(const unit of ["support_pt","lottery_pt","vote_ticket","special_ticket"]){
+    if(rows.some(m=>m.rewards.some(r=>r.unit===unit)))add(rewardNames[unit],result.rewards[unit],unit.includes("ticket")?"枚":"pt");
+   }
+   if(result.reasons.length)list.append(el("p","kt-note",result.reasons.join("。")));
+   foot.append(el("small","kt-footnote","未確定の数値は推測しません。集計対象は現在選択中のミッションです。"));
+   list.scrollTop=0;return;
+  }
+  title.firstChild.textContent="ミッション進捗管理";
   const options=el("div","kt-options");options.append(switches([["list","一覧"],["focus","集中"]],mode,v=>mode=v),switches([["5","+5"],["10","+10"],["50","+50"]],String(step),v=>step=Number(v)));filters.append(options);
   const assessed=rows.map(m=>progress(m,get(m))),known=assessed.filter(p=>p.total!==null),done=known.filter(p=>p.remaining===0).length;
   status.textContent=(saved?"端末内に保存":"保存不可・この画面のみ")+"｜"+done+"/"+known.length+"件 全達成"+(assessed.some(p=>p.provisional)?"（暫定含む）":"")+(known.length<rows.length?"｜全達成数未確定 "+(rows.length-known.length)+"件":"");
