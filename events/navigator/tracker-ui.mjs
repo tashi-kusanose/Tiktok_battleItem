@@ -17,8 +17,8 @@ export function mountTracker(event,{scope,preview=false}={}){
  head.append(title,btn("閉じる ×",()=>dialog.close()));dialog.append(head,status,filters,list,foot);doc.body.append(dialog);
  const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(counts));saved=true}catch{saved=false}};
  const get=m=>counts[countKey(m,f)]||0;
- const change=(m,n)=>{const k=countKey(m,f),v=Math.max(0,Math.min(999999999,Math.trunc(n)));if(v===get(m))return;history.push({k,old:get(m)});if(history.length>100)history.shift();counts[k]=v;persist();render()};
- const select=(label,options,value,onchange)=>{const wrap=el("label","kt-select"),s=el("select");wrap.append(el("span","",label));for(const [v,n] of options){const o=el("option","",n);o.value=v;s.append(o)}s.value=value;s.addEventListener("change",()=>{onchange(s.value);focusId="";render()});wrap.append(s);return wrap};
+ const change=(m,n)=>{const k=countKey(m,f),v=Math.max(0,Math.min(999999999,Math.trunc(n)));if(v===get(m))return;history.push([{k,old:get(m)}]);if(history.length>100)history.shift();counts[k]=v;persist();render()};
+ const select=(label,options,value,onchange,resetFocus=true)=>{const wrap=el("label","kt-select"),s=el("select");wrap.append(el("span","",label));for(const [v,n] of options){const o=el("option","",n);o.value=v;s.append(o)}s.value=value;s.addEventListener("change",()=>{onchange(s.value);if(resetFocus)focusId="";render()});wrap.append(s);return wrap};
  const switches=(options,value,onchange)=>{const wrap=el("div","kt-switch");for(const [v,n] of options){const b=btn(n,()=>{onchange(v);focusId="";render()},v===value?"kt-selected":"");b.setAttribute("aria-pressed",String(v===value));wrap.append(b)}return wrap};
  const openKeypad=m=>{let digits=String(get(m)),replace=true;const d=el("dialog","kt-keypad"),display=el("div","kt-digits",digits),pad=el("div","kt-pad");
  d.append(el("strong","",m.name),display);
@@ -30,7 +30,7 @@ export function mountTracker(event,{scope,preview=false}={}){
   const possible=event.missions.filter(m=>m.audience===f.audience);
   const periodOpts=Object.entries(periods).filter(([p])=>possible.some(m=>m.period===p));if(!periodOpts.some(([p])=>p===f.period))f.period=periodOpts[0]?.[0]||"day";
   const rows=filterMissions(event,f);if(!rows.some(m=>m.id===focusId))focusId=rows[0]?.id||"";
-  filters.replaceChildren();list.replaceChildren();foot.replaceChildren();
+  const scroll=list.scrollTop;filters.replaceChildren();list.replaceChildren();foot.replaceChildren();
   const auds=[["creator","配信者"],["viewer","視聴者"]].filter(([a])=>event.missions.some(m=>m.audience===a));
   if(auds.length>1)filters.append(switches(auds,f.audience,v=>f.audience=v));
   if(periodOpts.length>1)filters.append(switches(periodOpts,f.period,v=>f.period=v));else if(periodOpts.length)filters.append(el("small","",periodOpts[0][1]));
@@ -43,7 +43,7 @@ export function mountTracker(event,{scope,preview=false}={}){
   const assessed=rows.map(m=>progress(m,get(m))),known=assessed.filter(p=>p.total!==null),done=known.filter(p=>p.remaining===0).length;
   status.textContent=(saved?"端末内に保存":"保存不可・この画面のみ")+"｜"+done+"/"+known.length+"件 全達成"+(assessed.some(p=>p.provisional)?"（暫定含む）":"")+(known.length<rows.length?"｜全達成数未確定 "+(rows.length-known.length)+"件":"");
   if(!rows.length)list.append(el("p","kt-empty","この条件に該当するミッションはありません。"));
-  if(mode==="focus"&&rows.length){const chooser=select("ミッション",rows.map(m=>[m.id,m.name]),focusId,v=>focusId=v);filters.append(chooser)}
+  if(mode==="focus"&&rows.length){const chooser=select("ミッション",rows.map(m=>[m.id,m.name]),focusId,v=>focusId=v,false);filters.append(chooser)}
   for(const m of mode==="focus"?rows.filter(r=>r.id===focusId):rows){
    const n=get(m),p=progress(m,n),unit=units[m.metric]||"",card=el("article","kt-card"+(p.remaining===0?" kt-done":""));
    const top=el("div","kt-card-top"),left=el("div","kt-name"),right=el("div","kt-remain");
@@ -59,10 +59,10 @@ export function mountTracker(event,{scope,preview=false}={}){
    if(mode==="focus"&&m.note)card.append(el("p","kt-note",m.note));
    list.append(card);
   }
-  const undo=btn("↶ 戻す",()=>{const h=history.pop();if(h){counts[h.k]=h.old;persist();render()}});undo.disabled=!history.length;
+  const undo=btn("↶ 戻す",()=>{const h=history.pop();if(h){for(const x of h)counts[x.k]=x.old;persist();render()}});undo.disabled=!history.length;
   const copy=btn("残りをコピー",()=>showCopy(copyRemaining(rows,counts,f)),"kt-primary");copy.disabled=!rows.length;
-  const reset=btn("選択中をリセット",()=>{if(!window.confirm("現在表示中の条件の進捗を0に戻しますか？"))return;for(const m of rows){const k=countKey(m,f);history.push({k,old:get(m)});counts[k]=0}persist();render()});reset.disabled=!rows.length;
-  foot.append(undo,copy,reset,el("small","kt-footnote","手動記録・報酬は試算。日付変更で別集計（自動消去なし）。公式の集計時刻・重複条件は要確認。"));
+  const reset=btn("選択中をリセット",()=>{if(!window.confirm("現在表示中の条件の進捗を0に戻しますか？"))return;const changes=rows.map(m=>({k:countKey(m,f),old:get(m)}));history.push(changes);if(history.length>100)history.shift();for(const x of changes)counts[x.k]=0;persist();render()});reset.disabled=!rows.length;
+  foot.append(undo,copy,reset,el("small","kt-footnote","手動記録・報酬は試算。日付変更で別集計（自動消去なし）。公式の集計時刻・重複条件は要確認。"));list.scrollTop=scroll;
  }
  dialog.addEventListener("close",()=>{closed=true;dialog.remove()},{once:true});render();dialog.showModal();
 }
