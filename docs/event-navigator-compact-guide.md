@@ -1,0 +1,2 @@
+# Compact guide
+CSS-only page navigation in sandbox, no new API or DB changes. One card per page; mission grouping by audience, period and exact team set; weekly label only if all notes explicitly mention 週間. Full-screen preview via dialog; standard PC admin preserved. Long individual text and extremely short viewports can still scroll. No data edits, no publication changes. Existing HTML downloads do not update. Public snapshot data unchanged; viewer rendering uses updated template. 16 JS checks passed; real browser layout and touch not tested.
