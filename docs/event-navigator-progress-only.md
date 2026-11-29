@@ -1,0 +1,2 @@
+# Progress-only policy
+User requested no remaining coin amounts in mission progress management, to avoid spending-pressure framing. Removed remaining coin display, cost summary dialog/button, and tracker-specific cost logic/styles. Preserve count-based progress, rewards, filters, storage keys and copy. Gift unit price and static event rule information remain unchanged. Future progress and comment features must not reintroduce spending prompts or remaining coin totals. No data writes. Browser interaction unverified.
