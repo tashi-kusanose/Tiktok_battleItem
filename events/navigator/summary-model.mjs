@@ -71,6 +71,6 @@ export function missionBreakdown(event,m,filters=null,observed=null,verified={})
  const rule=rules.length===1&&candidates.length===1?candidates[0]:null;
  const direct=rule&&verified.rateKey===JSON.stringify(rule)?mul(directInput,rule.rate):null;
  const noDirect=!isGift&&rules.length===0&&!relevantOther;
- const total=noDirect?missionPoints:verified.combine===true?sum([direct,missionPoints]):null;
+ const total=!confirmed?null:noDirect?(eventRewards.length?missionPoints:null):verified.combine===true?sum([direct,missionPoints]):null;
  return {isGift,minimum,gift:gift?.name||null,target,coins,rewards,referenceRewards,missionPoints,direct,total,noDirect,scenarios,confirmed};
 }
