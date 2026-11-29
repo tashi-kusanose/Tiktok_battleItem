@@ -40,6 +40,7 @@ export function generateEventPage(event,shape,validate,images={},isPublic=false,
     if(m.rewards.some(r=>r.unit==="event_pt"))lines.push("ミッションポイント："+point(b.missionPoints));
     for(const r of b.rewards.filter(r=>r.unit!=="event_pt"))lines.push(l(r.unit)+"："+point(r.amount,r.unit.includes("ticket")?"枚":"pt"));
     if(m.rewards.some(r=>r.unit==="event_pt")||b.isGift)lines.push("合計獲得ポイント："+point(b.total));
+    if(b.referenceRewards.some(r=>r.amount!==null))lines.push("","【登録値による暫定試算・公式条件要確認】",...b.referenceRewards.filter(r=>r.amount!==null).map(r=>(r.unit==="event_pt"?"ミッションポイント":l(r.unit))+"："+point(r.amount,r.unit.includes("ticket")?"枚":"pt")));
     for(const c of b.scenarios)lines.push("", "条件付き参考試算：換算率 "+c.rate+" pt/単位", "追加ポイント："+point(c.points)+"｜合計："+point(c.total),c.note,"（上限・倍率なし、同じランキングで加算できる場合。共有上限は要確認）");
     return tile(m.name,lines.join("\n"),scope(m),m.note)
   };
