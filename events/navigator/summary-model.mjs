@@ -41,3 +41,33 @@ export function summarize(event,rows,filters,observed=null,verified={}){
  const totalPoints=verified.combine===true?sum([giftPoints,bonusPoints]):null;
  return {coins,minimums,rewards,details,giftPoints,bonusPoints,totalPoints,simpleRule:simpleRule?{key:JSON.stringify(simpleRule),rate:simpleRule.rate,note:simpleRule.note}:null,pointBasis:manualGift!==null?"manual":useRate?"verified_rate":"unknown",actualCoins:actual&&integer(verified.actualCoins)?verified.actualCoins:null,reasons:[...(coins===null?["ギフト単価・人数条件・重複・入力状況を確認してください"]:[]),...(giftPoints===null?[rules.length?"ギフトポイントの適用条件・倍率・上限は要確認":"ギフトポイント条件未登録"]:[]),...(Object.values(rewards).some(v=>v===null)?["複数報酬の共有上限・条件は要確認（個別試算は別表示）"]:[]),...(totalPoints===null?["同一ランキング・期間で加算可能と確認した場合のみ合計します"]:[])]};
 }
+
+// Per-mission view: fixed full-clear values and separately recorded results.
+export function missionBreakdown(event,m,filters=null,observed=null,verified={}){
+ const uint=n=>Number.isSafeInteger(n)&&n>=0;
+ const pos=n=>uint(n)&&n>0;
+ const mul=(a,b)=>uint(a)&&uint(b)&&uint(a*b)?a*b:null;
+ const sum=values=>values.every(uint)&&uint(values.reduce((a,b)=>a+b,0))?values.reduce((a,b)=>a+b,0):null;
+ const overlap=(a,b)=>!a.length||!b.length||a.some(x=>b.includes(x));
+ const applies=x=>x.audience===m.audience&&(filters?(!x.teamIds.length||x.teamIds.includes(filters.team))&&(!x.phaseIds.length||x.phaseIds.includes(filters.phase)):overlap(x.teamIds,m.teamIds)&&overlap(x.phaseIds,m.phaseIds));
+ const gift=m.giftId?event.gifts.find(g=>g.id===m.giftId&&applies(g)):null;
+ const isGift=!!m.giftId||m.metric==="gift_quantity",minimum=isGift&&["unique_people","person_occurrences"].includes(m.metric);
+ const confirmed=m.certainty==="confirmed",target=pos(m.target)&&pos(m.limit)?mul(m.target,m.limit):null;
+ const actual=observed!==null;
+ const clears=confirmed&&target!==null?(actual&&uint(observed)?Math.min(m.limit,Math.floor(observed/m.target)):actual?null:m.limit):null;
+ const count=actual?observed:target;
+ const coins=isGift&&confirmed&&gift?.certainty==="confirmed"&&(m.metric==="gift_quantity"||(!actual&&minimum))?mul(gift.coins,count):null;
+ const rewards=m.rewards.map(r=>({unit:r.unit,amount:mul(r.amount,clears)}));
+ const eventRewards=rewards.filter(r=>r.unit==="event_pt");
+ const missionPoints=eventRewards.length===1?eventRewards[0].amount:eventRewards.length===0?0:null;
+ const rules=event.pointRules.filter(r=>applies(r)&&r.output==="event_pt"&&(isGift?r.input==="coins":m.metric==="likes"?r.input==="likes":r.input==="manual"));
+ const relevantOther=event.pointRules.some(r=>applies(r)&&r.output==="event_pt"&&(isGift?["diamonds","manual"].includes(r.input):r.input==="manual"));
+ const candidates=rules.filter(r=>r.certainty==="confirmed"&&uint(r.rate)&&r.cap===null&&!event.multipliers.some(w=>applies(w)&&w.pointRuleIds.includes(r.id)));
+ const directInput=isGift?(minimum?null:coins):m.metric==="likes"&&confirmed?count:null;
+ const scenarios=!actual?candidates.map(r=>({key:JSON.stringify(r),rate:r.rate,note:r.note||"",points:mul(directInput,r.rate),total:sum([mul(directInput,r.rate),missionPoints])})).filter(r=>r.points!==null):[];
+ const rule=rules.length===1&&candidates.length===1?candidates[0]:null;
+ const direct=rule&&verified.rateKey===JSON.stringify(rule)?mul(directInput,rule.rate):null;
+ const noDirect=!isGift&&rules.length===0&&!relevantOther;
+ const total=noDirect?missionPoints:verified.combine===true?sum([direct,missionPoints]):null;
+ return {isGift,minimum,gift:gift?.name||null,target,coins,rewards,missionPoints,direct,total,noDirect,scenarios,confirmed};
+}
