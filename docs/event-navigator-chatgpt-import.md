@@ -1,0 +1,2 @@
+# ChatGPT import v1
+Use the existing ChatGPT subscription; no API, credentials or upload to this admin page. Copy prompt, send event screenshots to ChatGPT, paste JSON, validate and import as a NEW unsaved draft. Human review required; confirmed values downgraded to provisional. Unsupported details retained in summary/notes by prompt; no semantic accuracy guarantee. Existing records unaffected until explicit save; same slug can exist in multiple drafts. No publication/export yet. Tests: 11 JS assertions and script syntax passed; actual browser interaction not tested.
