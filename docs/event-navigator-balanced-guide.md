@@ -1,0 +1,2 @@
+# Balanced guide layout
+Larger shared category targets (44–60px default, compact on short screens), roomier mission filters and detail buttons, gift imagery, overview and ranking sections. Points list typography and grouping unchanged, same common navigation. No data changes, no tracker changes. 14 structural checks; actual phone layout not yet verified. Scroll inside content remains when needed.
