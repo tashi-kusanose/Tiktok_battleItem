@@ -8,7 +8,7 @@ export function importEvent(raw,shape,validate){
   const keys=(o,allow)=>{if(Object.keys(o).some(k=>!allow.includes(k)))throw Error("未対応の項目があります。指定形式のJSONを再生成してください。")};
   const scope=["id","phaseIds","teamIds","audience","certainty","sourceIds"];
   keys(e,["schemaVersion","slug","title","timezone","revision","status","summary","sources","phases","teams","gifts","missions","pointRules","multipliers","rewards","presentation"]);
-  keys(e.presentation,["accent"]);
+  keys(e.presentation,["accent","categories"]);
   const fields={sources:["id","label","locator"],phases:["id","name","start","end"],teams:["id","name"],gifts:[...scope,"name","coins"],missions:[...scope,"name","period","metric","target","limit","giftId","rewards","note"],pointRules:[...scope,"input","output","rate","cap","capPeriod","note"],multipliers:[...scope,"start","end","factor","pointRuleIds","note"],rewards:["id","name","description"]};
   for(const [k,allowed] of Object.entries(fields))for(const row of e[k]){keys(row,allowed);if(k==="missions")for(const reward of row.rewards)keys(reward,["unit","amount"]);}
   e.status="draft";e.revision=1;

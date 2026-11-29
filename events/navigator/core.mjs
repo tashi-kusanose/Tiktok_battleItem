@@ -79,6 +79,10 @@ export function validateEvent(e) {
   }
   for(const r of rows("rewards"))check(name(r.name)&&typeof r.description==="string",r.id+" reward");
   check(obj(e.presentation)&&typeof e.presentation.accent==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.presentation.accent),"presentation accent");
+  if(obj(e.presentation)&&e.presentation.categories!==undefined){
+    const c=e.presentation.categories,allowed=["overview","schedule","teams","gifts","missions","points","bonus","rankings","rewards"];
+    check(Array.isArray(c)&&c.length<=allowed.length&&c.every(r=>obj(r)&&Object.keys(r).every(k=>["key","label","mode"].includes(k))&&allowed.includes(r.key)&&typeof r.label==="string"&&r.label.trim().length>0&&r.label.length<=40&&["show","merge","hide"].includes(r.mode)&&(r.key!=="overview"||r.mode==="show"))&&new Set(c.map(r=>r.key)).size===c.length,"presentation categories");
+  }
   return errors;
 }
 
