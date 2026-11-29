@@ -1,4 +1,6 @@
 import {config} from "./cloud-config.mjs";
+import {mountTracker} from "./tracker-ui.mjs";
+import {categorySettings} from "./event-page.mjs";
 import {generateEventPage} from "./event-page.mjs";
 import {validateEvent} from "./core.mjs";
 import {createDraftStore} from "./draft-store.mjs";
@@ -11,6 +13,7 @@ async function show(){
  if(!response.ok)throw Error("load");const rows=await response.json();if(!Array.isArray(rows)||!rows.length){message.textContent="このイベントは未公開・公開停止中、または存在しません。";return}
  const snap=rows[0].snapshot,shape=createDraftStore({getItem:()=>null,setItem:()=>{}}).shape;
  frame.srcdoc=generateEventPage(snap.event,shape,validateEvent,snap.images,true);document.title=rows[0].title+" | イベントガイド";message.hidden=true;frame.hidden=false;
+ if(snap.event.missions.length&&categorySettings(snap.event).find(x=>x.key==="missions").mode!=="hide"){const b=document.createElement("button");b.type="button";b.className="kt-open";b.textContent="ミッション進捗管理";b.addEventListener("click",()=>mountTracker(snap.event,{scope:"public:"+id}));document.body.append(b)}
  }catch{message.textContent="イベント情報を取得できませんでした。時間をおいて再読み込みしてください。"}
 }
 show();
