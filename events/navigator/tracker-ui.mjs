@@ -1,4 +1,4 @@
-import {progress,jstDay,filterMissions,countKey,copyRemaining} from "./tracker-model.mjs";
+import {progress,jstDay,filterMissions,countKey,commentMessages} from "./tracker-model.mjs";
 import {summarize,missionBreakdown} from "./summary-model.mjs";
 export function mountTracker(event,{scope,preview=false}={}){
  const doc=document,el=(tag,cls,text)=>{const x=doc.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x},btn=(label,fn,cls="")=>{const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b};
@@ -35,7 +35,28 @@ export function mountTracker(event,{scope,preview=false}={}){
  d.append(el("strong","",label),display);
  for(const k of ["1","2","3","4","5","6","7","8","9","クリア","0","⌫"]){pad.append(btn(k,()=>{if(k==="クリア"){digits="";replace=false}else if(k==="⌫"){digits=digits.slice(0,-1);replace=false}else{digits=(replace?k:digits+k).replace(/^0+(?=\d)/,"").slice(0,12);replace=false}display.textContent=digits||"未入力"}))}
  const actions=el("div","kt-switch");actions.append(btn("取消",()=>d.close()),btn("確定",()=>{d.close();updateRecord(field,digits===""?null:Number(digits),kind)},"kt-primary"));d.append(pad,actions);doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal()};
- const showCopy=async text=>{try{await navigator.clipboard.writeText(text);status.textContent="残りのミッションをコピーしました。"}catch{const d=el("dialog","kt-keypad"),area=el("textarea");area.value=text;area.readOnly=true;d.append(el("strong","","コピー用テキスト"),area,btn("閉じる",()=>d.close()));doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();area.select()}};
+ const openComments=(rows,initialMission="")=>{
+  const d=el("dialog","kt-keypad"),heading=el("div","kt-card-top"),content=el("div","kt-name"),notice=el("small","kt-note","");
+  let kind="remaining",maxLength=80,missionId=initialMission,includeTitle=true;
+  heading.append(el("strong","","定期コメント生成"),btn("閉じる ×",()=>d.close()));d.append(heading,content,notice);doc.body.append(d);
+  const rebuild=()=>{
+   content.replaceChildren();notice.textContent="";
+   const makeSwitch=(items,value,update)=>{const line=el("div","kt-switch");for(const [id,label] of items){const b=btn(label,()=>{update(id);rebuild()},id===value?"kt-primary":"");b.setAttribute("aria-pressed",String(id===value));line.append(b)}return line};
+   content.append(makeSwitch([["remaining","ミッション状況"],["done","達成報告"]],kind,v=>kind=v),makeSwitch([["intro","初見さん向け"],["thanks","感謝"]],kind,v=>kind=v),makeSwitch([["80","80文字"],["141","141文字"]],String(maxLength),v=>maxLength=Number(v)));
+   if(kind==="remaining"||kind==="done"){
+    const label=el("label","kt-select"),s=el("select");label.append(el("span","","対象ミッション"));for(const [id,name] of [["","選択条件内の全ミッション"],...rows.map(m=>[m.id,m.name])]){const o=el("option","",name);o.value=id;s.append(o)}s.value=missionId;s.addEventListener("change",()=>{missionId=s.value;rebuild()});label.append(s);content.append(label);
+   }
+   content.append(makeSwitch([["yes","イベント名あり"],["no","イベント名なし"]],includeTitle?"yes":"no",v=>includeTitle=v==="yes"));
+   const messages=commentMessages(event,rows,counts,f,{kind,maxLength,missionId,includeTitle});
+   for(const [i,message] of messages.entries()){
+    const card=el("article","kt-card"),label=el("small","","コメント "+(i+1)+"/"+messages.length+"｜"+message.length+"/"+maxLength+"文字"),area=el("textarea");area.value=message;area.readOnly=true;area.rows=3;area.setAttribute("aria-label","生成コメント "+(i+1));
+    const copy=btn("コピー",async()=>{try{await navigator.clipboard.writeText(message);notice.textContent="コメント "+(i+1)+" をコピーしました。"}catch{area.focus();area.select();notice.textContent="自動コピーできません。選択した文字を手動でコピーしてください。"}},"kt-primary");card.append(label,area,copy);content.append(card);
+   }
+   content.append(el("small","kt-note","手動記録の状況から生成。自動投稿はしません。文字数は安全側のUTF-16単位で数えます。"));
+  };
+  rebuild();d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();
+  d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+ };
  function render(){
   if(closed)return;
   const possible=event.missions.filter(m=>m.audience===f.audience);
@@ -110,12 +131,13 @@ export function mountTracker(event,{scope,preview=false}={}){
    controls.append(minus,value,btn("+1",()=>change(m,n+1),"kt-primary"),btn("+"+step,()=>change(m,n+step),"kt-primary"));
    const rewards=p.rewards.map(r=>(rewardNames[r.unit]||r.unit)+" "+fmt(r.amount)+" / "+fmt(r.maximum)).join("｜");
    card.append(top,info,bar,controls,el("small","kt-reward","報酬試算："+rewards));
+   if(mode==="focus")card.append(btn("このミッションの定期コメント",()=>openComments(rows,m.id)));
    if(m.metric==="unique_people")card.append(el("small","kt-note","異なる視聴者の人数を入力（同じ人の重複に注意）"));
    if(mode==="focus"&&m.note)card.append(el("p","kt-note",m.note));
    list.append(card);
   }
   const undo=btn("↶ 戻す",()=>{const h=history.pop();if(h){for(const x of h)counts[x.k]=x.old;persist();render()}});undo.disabled=!history.length;
-  const copy=btn("残りをコピー",()=>showCopy(copyRemaining(rows,counts,f)),"kt-primary");copy.disabled=!rows.length;
+  const copy=btn("定期コメント",()=>openComments(rows),"kt-primary");copy.disabled=!rows.length;
   const reset=btn("選択中をリセット",()=>{if(!window.confirm("現在表示中の条件の進捗を0に戻しますか？"))return;const changes=rows.map(m=>({k:countKey(m,f),old:get(m)}));history.push(changes);if(history.length>100)history.shift();for(const x of changes)counts[x.k]=0;persist();render()});reset.disabled=!rows.length;
   foot.append(undo,copy,reset,el("small","kt-footnote","手動記録・報酬は試算。日付変更で別集計（自動消去なし）。公式の集計時刻・重複条件は要確認。"));list.scrollTop=scroll;
  }
