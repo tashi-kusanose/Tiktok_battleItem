@@ -1,3 +1,4 @@
+import {missionBreakdown} from "./summary-model.mjs";
 export const categoryDefinitions=[["overview","概要"],["schedule","日程"],["teams","チーム"],["gifts","ギフト"],["missions","ミッション"],["points","ポイント獲得方法"],["bonus","ボーナス"],["rankings","ランキング"],["rewards","特典"]];
 export function categorySettings(event){const raw=event.presentation?.categories||[];const known=new Map(categoryDefinitions);const rows=raw.filter(r=>known.has(r.key)).map(r=>({key:r.key,label:r.label,mode:r.key==="overview"?"show":r.mode}));for(const [key,label] of categoryDefinitions)if(!rows.some(r=>r.key===key))rows.push({key,label,mode:"show"});return rows;}
 export function generateEventPage(event,shape,validate,images={},isPublic=false,initialSection="overview"){
@@ -30,9 +31,16 @@ export function generateEventPage(event,shape,validate,images={},isPublic=false,
     return '<article class="gift-grid-card">'+(pic||'<div class="gift-placeholder" aria-hidden="true">◇</div>')+'<h3>'+esc(g.name)+'</h3><p class="gift-price">'+esc(g.coins===null?"価格未確定":fmt(g.coins)+" コイン")+'</p><p class="gift-meta">'+esc(scope(g))+'</p></article>';
   })}]});
   const missionCard=m=>{
-    const gift=m.giftId?event.gifts.find(g=>g.id===m.giftId):null;
-    const lines=[`${l(m.period)}｜${l(m.metric)}`,`1回：${fmt(m.target)} ／ 上限：${fmt(m.limit)} 回`,gift?"対象ギフト："+gift.name:"",...m.rewards.map(r=>`1回の報酬：${fmt(r.amount)} ${l(r.unit)}`)].filter(Boolean);
-    if(m.certainty==="confirmed"&&Number.isSafeInteger(m.target)&&Number.isSafeInteger(m.limit)&&Number.isSafeInteger(m.target*m.limit)&&m.metric!=="unique_people"&&m.metric!=="manual")lines.push(`回数分の必要数：${fmt(m.target*m.limit)}（単純積・重複条件は未考慮）`);
+    const b=missionBreakdown(event,m),gift=m.giftId?event.gifts.find(g=>g.id===m.giftId):null;
+    const point=(n,u="pt")=>fmt(n)+(n===null?"":" "+u);
+    const lines=[`${l(m.period)}｜${m.metric==="likes"?"Tap（いいね）":l(m.metric)}`,`1回：${fmt(m.target)} ／ 上限：${fmt(m.limit)} 回`,gift?"対象ギフト："+gift.name:"",...m.rewards.map(r=>`1回の報酬：${fmt(r.amount)} ${l(r.unit)}`)].filter(Boolean);
+    lines.push("","【全回数達成時】", "全達成数："+fmt(b.target)+(b.confirmed?"":"（暫定・要確認）"));
+    if(b.isGift)lines.push((b.minimum?"必要コイン数（最低目安）":"必要コイン数")+"："+point(b.coins,"コイン"),"ギフトポイント："+point(b.direct));
+    else if(!b.noDirect)lines.push("条件による追加ポイント："+point(b.direct));
+    if(m.rewards.some(r=>r.unit==="event_pt"))lines.push("ミッションポイント："+point(b.missionPoints));
+    for(const r of b.rewards.filter(r=>r.unit!=="event_pt"))lines.push(l(r.unit)+"："+point(r.amount,r.unit.includes("ticket")?"枚":"pt"));
+    if(m.rewards.some(r=>r.unit==="event_pt")||b.isGift)lines.push("合計獲得ポイント："+point(b.total));
+    for(const c of b.scenarios)lines.push("", "条件付き参考試算：換算率 "+c.rate+" pt/単位", "追加ポイント："+point(c.points)+"｜合計："+point(c.total),c.note,"（上限・倍率なし、同じランキングで加算できる場合。共有上限は要確認）");
     return tile(m.name,lines.join("\n"),scope(m),m.note)
   };
   if(missionGroups.size){
