@@ -5,11 +5,12 @@ export function summarize(event,rows,filters,observed=null,verified={}){
  const mul=(a,b)=>integer(a)&&integer(b)&&integer(a*b)?a*b:null;
  const sum=values=>values.every(integer)&&integer(values.reduce((a,b)=>a+b,0))?values.reduce((a,b)=>a+b,0):null;
  const scope=x=>x.audience===filters.audience&&(!x.teamIds.length||x.teamIds.includes(filters.team))&&(!x.phaseIds.length||x.phaseIds.includes(filters.phase));
+ const giftScope=x=>(!x.teamIds.length||x.teamIds.includes(filters.team))&&(!x.phaseIds.length||x.phaseIds.includes(filters.phase));
  const actual=observed!==null;
  const gifts=rows.filter(m=>m.giftId||m.metric==="gift_quantity");
  const seen=new Set();
  const coinParts=gifts.map(m=>{
-  const g=event.gifts.find(g=>g.id===m.giftId&&scope(g));
+  const g=event.gifts.find(g=>g.id===m.giftId&&giftScope(g));
   if(seen.has(m.giftId))return null;
   seen.add(m.giftId);
   if(!g||g.certainty!=="confirmed"||m.certainty!=="confirmed"||m.metric!=="gift_quantity")return null;
@@ -17,7 +18,7 @@ export function summarize(event,rows,filters,observed=null,verified={}){
  });
  const coins=gifts.length?sum(coinParts):null;
  const minimums=actual?[]:gifts.filter(m=>["unique_people","person_occurrences"].includes(m.metric)).map(m=>{
-  const g=event.gifts.find(g=>g.id===m.giftId&&scope(g));
+  const g=event.gifts.find(g=>g.id===m.giftId&&giftScope(g));
   return {id:m.id,name:m.name,coins:g?.certainty==="confirmed"&&m.certainty==="confirmed"&&positive(m.target)&&positive(m.limit)?mul(g.coins,mul(m.target,m.limit)):null};
  });
  const rewardUnits=["event_pt","support_pt","lottery_pt","vote_ticket","special_ticket"];
@@ -50,14 +51,16 @@ export function missionBreakdown(event,m,filters=null,observed=null,verified={})
  const sum=values=>values.every(uint)&&uint(values.reduce((a,b)=>a+b,0))?values.reduce((a,b)=>a+b,0):null;
  const overlap=(a,b)=>!a.length||!b.length||a.some(x=>b.includes(x));
  const applies=x=>x.audience===m.audience&&(filters?(!x.teamIds.length||x.teamIds.includes(filters.team))&&(!x.phaseIds.length||x.phaseIds.includes(filters.phase)):overlap(x.teamIds,m.teamIds)&&overlap(x.phaseIds,m.phaseIds));
- const gift=m.giftId?event.gifts.find(g=>g.id===m.giftId&&applies(g)):null;
+ const gift=m.giftId?event.gifts.find(g=>g.id===m.giftId):null;
+ const giftInScope=gift&&(filters?(!gift.teamIds.length||gift.teamIds.includes(filters.team))&&(!gift.phaseIds.length||gift.phaseIds.includes(filters.phase)):overlap(gift.teamIds,m.teamIds)&&overlap(gift.phaseIds,m.phaseIds));
  const isGift=!!m.giftId||m.metric==="gift_quantity",minimum=isGift&&["unique_people","person_occurrences"].includes(m.metric);
  const confirmed=m.certainty==="confirmed",target=pos(m.target)&&pos(m.limit)?mul(m.target,m.limit):null;
  const actual=observed!==null;
  const clears=confirmed&&target!==null?(actual&&uint(observed)?Math.min(m.limit,Math.floor(observed/m.target)):actual?null:m.limit):null;
  const count=actual?observed:target;
- const coins=isGift&&confirmed&&gift?.certainty==="confirmed"&&(m.metric==="gift_quantity"||(!actual&&minimum))?mul(gift.coins,count):null;
+ const coins=isGift&&confirmed&&giftInScope&&gift?.certainty==="confirmed"&&(m.metric==="gift_quantity"||(!actual&&minimum))?mul(gift.coins,count):null;
  const rewards=m.rewards.map(r=>({unit:r.unit,amount:mul(r.amount,clears)}));
+ const referenceRewards=!actual&&m.certainty==="provisional"&&target!==null?m.rewards.map(r=>({unit:r.unit,amount:mul(r.amount,m.limit)})):[];
  const eventRewards=rewards.filter(r=>r.unit==="event_pt");
  const missionPoints=eventRewards.length===1?eventRewards[0].amount:eventRewards.length===0?0:null;
  const rules=event.pointRules.filter(r=>applies(r)&&r.output==="event_pt"&&(isGift?r.input==="coins":m.metric==="likes"?r.input==="likes":r.input==="manual"));
@@ -69,5 +72,5 @@ export function missionBreakdown(event,m,filters=null,observed=null,verified={})
  const direct=rule&&verified.rateKey===JSON.stringify(rule)?mul(directInput,rule.rate):null;
  const noDirect=!isGift&&rules.length===0&&!relevantOther;
  const total=noDirect?missionPoints:verified.combine===true?sum([direct,missionPoints]):null;
- return {isGift,minimum,gift:gift?.name||null,target,coins,rewards,missionPoints,direct,total,noDirect,scenarios,confirmed};
+ return {isGift,minimum,gift:gift?.name||null,target,coins,rewards,referenceRewards,missionPoints,direct,total,noDirect,scenarios,confirmed};
 }
