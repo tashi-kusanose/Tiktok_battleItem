@@ -1,5 +1,5 @@
 import {progress,jstDay,filterMissions,countKey,copyRemaining} from "./tracker-model.mjs";
-import {summarize} from "./summary-model.mjs";
+import {summarize,missionBreakdown} from "./summary-model.mjs";
 export function mountTracker(event,{scope,preview=false}={}){
  const doc=document,el=(tag,cls,text)=>{const x=doc.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x},btn=(label,fn,cls="")=>{const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b};
  if(!event.missions.length)return;
@@ -28,13 +28,13 @@ export function mountTracker(event,{scope,preview=false}={}){
  d.append(el("strong","",m.name),display);
  for(const k of ["1","2","3","4","5","6","7","8","9","クリア","0","⌫"]){pad.append(btn(k,()=>{if(k==="クリア"){digits="";replace=false}else if(k==="⌫"){digits=digits.slice(0,-1);replace=false}else{digits=(replace?k:digits+k).replace(/^0+(?=\d)/,"").slice(0,9);replace=false}display.textContent=digits||"0"}))}
  const row=el("div","kt-switch");row.append(btn("取消",()=>d.close()),btn("確定",()=>{change(m,Number(digits)||0);d.close()},"kt-primary"));d.append(pad,row);doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})};
- const summaryRecordKey=()=>JSON.stringify([event.slug,event.revision,section,f.audience,f.team,f.period,f.period==="event"?"event":f.phase,section==="actual"&&f.period==="day"?f.day:""]);
- const record=()=>records[summaryRecordKey()]||{};
- const updateRecord=(field,value)=>{const key=summaryRecordKey(),next={...record()};if(value===null)delete next[field];else next[field]=value;records[key]=next;try{localStorage.setItem(summaryKey,JSON.stringify(records));summarySaved=true}catch{summarySaved=false}render()};
- const openSummaryPad=(field,label)=>{let digits=Number.isSafeInteger(record()[field])?String(record()[field]):"",replace=true;const d=el("dialog","kt-keypad"),display=el("div","kt-digits",digits||"未入力"),pad=el("div","kt-pad");
+ const summaryRecordKey=(kind="actual")=>JSON.stringify([event.slug,event.revision,kind,f.audience,f.team,f.period,f.period==="event"?"event":f.phase,kind==="actual"&&f.period==="day"?f.day:""]);
+ const record=(kind="actual")=>records[summaryRecordKey(kind)]||{};
+ const updateRecord=(field,value,kind="actual")=>{const key=summaryRecordKey(kind),next={...record(kind)};if(value===null)delete next[field];else next[field]=value;records[key]=next;try{localStorage.setItem(summaryKey,JSON.stringify(records));summarySaved=true}catch{summarySaved=false}render()};
+ const openSummaryPad=(field,label,kind="actual")=>{let digits=Number.isSafeInteger(record(kind)[field])?String(record(kind)[field]):"",replace=true;const d=el("dialog","kt-keypad"),display=el("div","kt-digits",digits||"未入力"),pad=el("div","kt-pad");
  d.append(el("strong","",label),display);
  for(const k of ["1","2","3","4","5","6","7","8","9","クリア","0","⌫"]){pad.append(btn(k,()=>{if(k==="クリア"){digits="";replace=false}else if(k==="⌫"){digits=digits.slice(0,-1);replace=false}else{digits=(replace?k:digits+k).replace(/^0+(?=\d)/,"").slice(0,12);replace=false}display.textContent=digits||"未入力"}))}
- const actions=el("div","kt-switch");actions.append(btn("取消",()=>d.close()),btn("確定",()=>{d.close();updateRecord(field,digits===""?null:Number(digits))},"kt-primary"));d.append(pad,actions);doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal()};
+ const actions=el("div","kt-switch");actions.append(btn("取消",()=>d.close()),btn("確定",()=>{d.close();updateRecord(field,digits===""?null:Number(digits),kind)},"kt-primary"));d.append(pad,actions);doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal()};
  const showCopy=async text=>{try{await navigator.clipboard.writeText(text);status.textContent="残りのミッションをコピーしました。"}catch{const d=el("dialog","kt-keypad"),area=el("textarea");area.value=text;area.readOnly=true;d.append(el("strong","","コピー用テキスト"),area,btn("閉じる",()=>d.close()));doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();area.select()}};
  function render(){
   if(closed)return;
@@ -50,33 +50,47 @@ export function mountTracker(event,{scope,preview=false}={}){
   if(event.phases.length>1)scopeRow.append(select("日程",event.phases.map(t=>[t.id,t.name]),f.phase,v=>f.phase=v));
   if(f.period==="day"){const l=el("label","kt-select"),d=el("input");d.type="date";d.value=f.day;d.addEventListener("change",()=>{if(d.value){f.day=d.value;render()}});l.append(el("span","","集計日（JST・手動選択）"),d);scopeRow.append(l)}
   filters.append(scopeRow);
-  filters.append(switches([["fixed","事前指標"],["progress","進捗管理"],["actual","実績集計"]],section,v=>section=v));
-  if(section!=="progress"){
-   title.firstChild.textContent=section==="fixed"?"事前指標":"実績集計";
-   status.textContent=(section==="fixed"?"全達成時の固定値・進捗と連動しません":"手動記録に基づく換算・公式実績ではありません");
+  filters.append(switches([["missions","イベントミッション"],["progress","進捗管理"]],section,v=>section=v));
+  if(section==="missions"){
+   title.firstChild.textContent="イベントミッション";
+   status.textContent="全回数達成時の固定値｜実績は各ミッション内で確認";
    if(!rows.length){list.append(el("p","kt-empty","該当するミッションはありません。"));return}
-   const fixed=section==="fixed",entry=record();
+   const point=(n,u="pt")=>fmt(n)+(n===null?"":" "+u);
+   const row=(label,value)=>{const r=el("div","kt-card-top");r.append(el("small","",label),el("strong","",value));return r};
+   const fixedEntry=record("fixed"),actualEntry=record("actual");
    const observed=m=>Object.hasOwn(counts,countKey(m,f))?get(m):null;
-   const result=summarize(event,rows,f,fixed?null:observed,entry);
-   const add=(name,value,unit,note,field)=>{const card=el("article","kt-card");card.append(el("strong","",name),el("strong","",fmt(value)+(value===null?"":" "+unit)));if(note)card.append(el("small","",note));if(field)card.append(btn(Number.isSafeInteger(entry[field])?"入力値を修正・解除":"確認済み数値を入力",()=>openSummaryPad(field,name)));list.append(card);return card};
-   status.textContent+=(summarySaved?"｜集計設定は端末内保存":"｜集計設定の保存不可");
-   add(fixed?"全達成時の必要総コイン数（ギフト個数条件）":"入力ギフト個数からの換算実績",result.coins,"コイン",fixed?"進捗とは独立した固定値。人数等の条件は別途確認。":"入力したミッションのギフトのみ。実際の総コイン数とは異なります。");
-   if(!fixed)add(f.audience==="creator"?"実際に受け取ったコイン数":"実際に送ったコイン数",result.actualCoins,"コイン","確認した実績を別途入力。換算値とは合算しません。","actualCoins");
-   for(const minimum of result.minimums)add(minimum.name+"｜最低目安",minimum.coins,"コイン","人数条件の最低目安。必要総コイン数に加算しません。");
-   const gp=add(fixed?"全達成時のギフトポイント":"獲得ギフトポイント",result.giftPoints,"pt",result.pointBasis==="manual"?"確認済みの手入力値":result.pointBasis==="verified_rate"?"確認した単一換算率による試算":"適用条件が不明なら未確定。公式資料・結果の確認値も入力可能。","giftPoints");
-   if(result.simpleRule){const active=entry.rateKey===result.simpleRule.key;gp.append(el("small","", "候補：1コイン "+fmt(result.simpleRule.rate)+" pt"+(result.simpleRule.note?"｜"+result.simpleRule.note:"")),btn(active?"換算率の確認を解除":"この換算率で試算",()=>{if(active){updateRecord("rateKey",null);return}if(window.confirm("全ての対象ギフトにこの換算率が適用され、追加倍率・上限・会員条件による差がないことを公式資料で確認しましたか？"))updateRecord("rateKey",result.simpleRule.key)}))}
-   add(fixed?"ミッションボーナス":"獲得ミッション報酬",result.bonusPoints,"pt",Number.isSafeInteger(entry.bonusPoints)?"確認済みの手入力値":"共有上限が不明な場合は個別試算のみ。確認値を入力できます。","bonusPoints");
-   const total=add("合計イベントポイント（試算）",result.totalPoints,"pt","同じランキング・集計期間で重複なく加算できる場合のみ。");
-   total.append(btn(entry.combine===true?"合算条件の確認を解除":"合算条件を確認",()=>{if(entry.combine===true){updateRecord("combine",null);return}if(window.confirm("ギフトポイントとミッションボーナスは同じランキング・期間のポイントで、重複せず加算できることを確認しましたか？"))updateRecord("combine",true)}));
-   for(const unit of ["support_pt","lottery_pt","vote_ticket","special_ticket"]){
-    if(rows.some(m=>m.rewards.some(r=>r.unit===unit)))add(rewardNames[unit],result.rewards[unit],unit.includes("ticket")?"枚":"pt");
+   const metricNames={...units,likes:"Tap（いいね）",follows:"フォロー",gift_quantity:"ギフト個数",unique_people:"異なる視聴者数",person_occurrences:"延べ人数"};
+   for(const m of rows){
+    const b=missionBreakdown(event,m,f,null,fixedEntry),n=observed(m),card=el("article","kt-card");
+    card.append(el("strong","",m.name),el("small","",(metricNames[m.metric]||m.metric)+(b.gift?"｜対象ギフト："+b.gift:"")),el("small","",fmt(m.target)+(units[m.metric]||"")+" × 最大 "+fmt(m.limit)+"回｜全達成数 "+fmt(b.target)+(units[m.metric]||"")));
+    if(m.note)card.append(el("small","kt-note",m.note));
+    card.append(el("small","","全回数達成時"+(b.confirmed?"":"（暫定・要確認）")));
+    if(b.isGift)card.append(row(b.minimum?"必要コイン数（最低目安）":"必要コイン数",point(b.coins,"コイン")),row("ギフトポイント",point(b.direct)));
+    else if(!b.noDirect)card.append(row("条件による追加ポイント",point(b.direct)));
+    if(m.rewards.some(r=>r.unit==="event_pt"))card.append(row("ミッションポイント",point(b.missionPoints)));
+    for(const r of b.rewards.filter(r=>r.unit!=="event_pt"))card.append(row(rewardNames[r.unit]||r.unit,point(r.amount,r.unit.includes("ticket")?"枚":"pt")));
+    if(m.rewards.some(r=>r.unit==="event_pt")||b.isGift)card.append(row("合計獲得ポイント",point(b.total)));
+    if(b.total===null&&b.scenarios.length)for(const c of b.scenarios){card.append(el("small","kt-note","条件付き参考試算：換算率 "+c.rate+" pt/単位｜追加 "+point(c.points)+"｜合計 "+point(c.total)+"（上限・倍率なし、同じランキングで加算可能な場合）"+(c.note?"｜"+c.note:"")))}
+    const d=el("details","kt-note");d.append(el("summary","","実績を見る"));
+    if(n===null)d.append(el("p","kt-note","進捗の入力なし"));
+    else{const a=missionBreakdown(event,m,f,n,actualEntry);if(a.isGift&&!a.minimum)d.append(row("入力ギフトからの換算実績",point(a.coins,"コイン")));if(a.isGift||!a.noDirect)d.append(row(a.isGift?"ギフトポイント試算":"追加ポイント試算",point(a.direct)));for(const r of a.rewards)d.append(row("獲得 "+(rewardNames[r.unit]||r.unit),point(r.amount,r.unit.includes("ticket")?"枚":"pt")));if(m.rewards.some(r=>r.unit==="event_pt")||a.isGift)d.append(row("獲得合計ポイント試算",point(a.total)));d.append(el("small","", "入力数に基づく個別試算。ミッション間の重複は合算しません。"))}
+    card.append(d);list.append(card);
    }
-   const detail=el("article","kt-card");detail.append(el("strong","","ミッション別報酬（個別試算）"));
-   for(const m of result.details)detail.append(el("small","",m.name+"｜"+m.rewards.map(r=>(rewardNames[r.unit]||r.unit)+" "+fmt(r.amount)).join(" / ")));
-   list.append(detail);
-   if(result.reasons.length)list.append(el("p","kt-note",result.reasons.join("。")));
-   foot.append(el("small","kt-footnote","未確定の数値は推測しません。集計対象は現在選択中の条件です。手入力は進捗記録とは別保存。"));
-   list.scrollTop=0;return;
+   for(const kind of ["fixed","actual"]){
+    const fixed=kind==="fixed",entry=record(kind),result=summarize(event,rows,f,fixed?null:observed,entry),wrap=el("details","kt-card");
+    wrap.append(el("summary","",fixed?"選択条件全体の集計・確認設定":"選択条件全体の実績・確認設定"));
+    const add=(label,value,unit,note,field)=>{const box=el("div","kt-name");box.append(row(label,point(value,unit)));if(note)box.append(el("small","kt-note",note));if(field)box.append(btn(Number.isSafeInteger(entry[field])?"入力値を修正・解除":"確認済み数値を入力",()=>openSummaryPad(field,label,kind)));wrap.append(box);return box};
+    add(fixed?"全ミッション必要総コイン数（ギフト個数条件）":"入力ギフトからの換算実績",result.coins,"コイン","重複・条件不明の場合は未確定。");
+    if(!fixed)add(f.audience==="creator"?"実際に受け取ったコイン数":"実際に送ったコイン数",result.actualCoins,"コイン","換算値とは別の実績。","actualCoins");
+    const gp=add(fixed?"全達成ギフトポイント":"獲得ギフトポイント",result.giftPoints,"pt","確認済み集計値の手入力も可能。個別ミッションには配分しません。","giftPoints");
+    if(result.simpleRule){const active=entry.rateKey===result.simpleRule.key;gp.append(btn(active?"換算率の確認を解除":"換算率 "+result.simpleRule.rate+" pt/コインを確認",()=>{if(active){updateRecord("rateKey",null,kind);return}if(window.confirm("全対象ギフトにこの率が適用され、上限・倍率・会員条件による差がないと確認しましたか？"))updateRecord("rateKey",result.simpleRule.key,kind)}))}
+    add("ミッションポイント",result.bonusPoints,"pt","確認済み集計値の手入力も可能。","bonusPoints");
+    const total=add("合計イベントポイント（試算）",result.totalPoints,"pt","同じランキング・期間で重複なく加算可能な場合のみ。");
+    total.append(btn(entry.combine===true?"合算条件の確認を解除":"合算条件を確認",()=>{if(entry.combine===true){updateRecord("combine",null,kind);return}if(window.confirm("同じランキング・期間で重複なく加算できることを確認しましたか？"))updateRecord("combine",true,kind)}));
+    for(const unit of ["support_pt","lottery_pt","vote_ticket","special_ticket"])if(rows.some(m=>m.rewards.some(r=>r.unit===unit)))add(rewardNames[unit],result.rewards[unit],unit.includes("ticket")?"枚":"pt");
+    if(result.reasons.length)wrap.append(el("small","kt-note",result.reasons.join("。")));list.append(wrap);
+   }
+   foot.append(el("small","kt-footnote","達成時の指標と実績は差し引きません。条件不明は未確定。"+(summarySaved?"集計設定は端末内保存。":"集計設定の保存不可。")));list.scrollTop=scroll;return;
   }
   title.firstChild.textContent="ミッション進捗管理";
   const options=el("div","kt-options");options.append(switches([["list","一覧"],["focus","集中"]],mode,v=>mode=v),switches([["5","+5"],["10","+10"],["50","+50"]],String(step),v=>step=Number(v)));filters.append(options);
