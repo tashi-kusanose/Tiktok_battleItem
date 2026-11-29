@@ -70,6 +70,7 @@ export function mountTracker(event,{scope,preview=false}={}){
     if(m.rewards.some(r=>r.unit==="event_pt"))card.append(row("ミッションポイント",point(b.missionPoints)));
     for(const r of b.rewards.filter(r=>r.unit!=="event_pt"))card.append(row(rewardNames[r.unit]||r.unit,point(r.amount,r.unit.includes("ticket")?"枚":"pt")));
     if(m.rewards.some(r=>r.unit==="event_pt")||b.isGift)card.append(row("合計獲得ポイント",point(b.total)));
+    if(b.referenceRewards.some(r=>r.amount!==null)){const ref=el("div","kt-note");ref.append(el("strong","","登録値による暫定試算（公式条件要確認）"));for(const r of b.referenceRewards.filter(r=>r.amount!==null))ref.append(row(r.unit==="event_pt"?"ミッションポイント":rewardNames[r.unit]||r.unit,point(r.amount,r.unit.includes("ticket")?"枚":"pt")));card.append(ref)}
     if(b.total===null&&b.scenarios.length)for(const c of b.scenarios){card.append(el("small","kt-note","条件付き参考試算：換算率 "+c.rate+" pt/単位｜追加 "+point(c.points)+"｜合計 "+point(c.total)+"（上限・倍率なし、同じランキングで加算可能な場合）"+(c.note?"｜"+c.note:"")))}
     const d=el("details","kt-note");d.append(el("summary","","実績を見る"));
     if(n===null)d.append(el("p","kt-note","進捗の入力なし"));
