@@ -1,4 +1,4 @@
-import {progress,jstDay,filterMissions,countKey,commentMessages} from "./tracker-model.mjs";
+import {progress,jstDay,filterMissions,countKey,getCommentSettings,renderCommentTemplate} from "./tracker-model.mjs";
 import {summarize,missionBreakdown} from "./summary-model.mjs";
 export function mountTracker(event,{scope,preview=false}={}){
  const doc=document,el=(tag,cls,text)=>{const x=doc.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x},btn=(label,fn,cls="")=>{const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b};
@@ -37,17 +37,23 @@ export function mountTracker(event,{scope,preview=false}={}){
  const actions=el("div","kt-switch");actions.append(btn("取消",()=>d.close()),btn("確定",()=>{d.close();updateRecord(field,digits===""?null:Number(digits),kind)},"kt-primary"));d.append(pad,actions);doc.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal()};
  const openComments=(rows,initialMission="")=>{
   const d=el("dialog","kt-keypad"),heading=el("div","kt-card-top"),content=el("div","kt-name"),notice=el("small","kt-note","");
-  let kind="remaining",maxLength=80,missionId=initialMission,includeTitle=true;
+  const config=getCommentSettings(event),templates=config.templates.filter(t=>t.enabled);
+  let templateId=templates[0]?.id||"",maxLength=config.maxLength,missionId=initialMission,includeTitle=true;
   heading.append(el("strong","","定期コメント生成"),btn("閉じる ×",()=>d.close()));d.append(heading,content,notice);doc.body.append(d);
   const rebuild=()=>{
    content.replaceChildren();notice.textContent="";
    const makeSwitch=(items,value,update)=>{const line=el("div","kt-switch");for(const [id,label] of items){const b=btn(label,()=>{update(id);rebuild()},id===value?"kt-primary":"");b.setAttribute("aria-pressed",String(id===value));line.append(b)}return line};
-   content.append(makeSwitch([["remaining","ミッション状況"],["done","達成報告"]],kind,v=>kind=v),makeSwitch([["intro","初見さん向け"],["thanks","感謝"]],kind,v=>kind=v),makeSwitch([["80","80文字"],["141","141文字"]],String(maxLength),v=>maxLength=Number(v)));
-   if(kind==="remaining"||kind==="done"){
+   if(!templates.length){content.append(el("p","kt-note","表示中の定期コメントはありません。"));return}
+   const template=templates.find(t=>t.id===templateId)||templates[0];
+   const choose=el("label","kt-select"),ts=el("select");choose.append(el("span","","定期コメントを選択"));
+   for(const t of templates){const o=el("option","",t.category+"｜"+t.name);o.value=t.id;ts.append(o)}ts.value=template.id;ts.addEventListener("change",()=>{templateId=ts.value;rebuild()});choose.append(ts);
+   content.append(choose,makeSwitch([["80","80文字"],["141","141文字"]],String(maxLength),v=>maxLength=Number(v)));
+   if(template.kind!=="static"){
     const label=el("label","kt-select"),s=el("select");label.append(el("span","","対象ミッション"));for(const [id,name] of [["","選択条件内の全ミッション"],...rows.map(m=>[m.id,m.name])]){const o=el("option","",name);o.value=id;s.append(o)}s.value=missionId;s.addEventListener("change",()=>{missionId=s.value;rebuild()});label.append(s);content.append(label);
    }
    content.append(makeSwitch([["yes","イベント名あり"],["no","イベント名なし"]],includeTitle?"yes":"no",v=>includeTitle=v==="yes"));
-   const messages=commentMessages(event,rows,counts,f,{kind,maxLength,missionId,includeTitle});
+   const {messages,errors}=renderCommentTemplate(event,rows.filter(m=>!missionId||m.id===missionId),counts,f,template,{maxLength,includeTitle,fanMark:config.fanMark});
+   for(const err of errors)content.append(el("p","kt-note",err));
    for(const [i,message] of messages.entries()){
     const card=el("article","kt-card"),label=el("small","","コメント "+(i+1)+"/"+messages.length+"｜"+message.length+"/"+maxLength+"文字"),area=el("textarea");area.value=message;area.readOnly=true;area.rows=3;area.setAttribute("aria-label","生成コメント "+(i+1));
     const copy=btn("コピー",async()=>{try{await navigator.clipboard.writeText(message);notice.textContent="コメント "+(i+1)+" をコピーしました。"}catch{area.focus();area.select();notice.textContent="自動コピーできません。選択した文字を手動でコピーしてください。"}},"kt-primary");card.append(label,area,copy);content.append(card);
