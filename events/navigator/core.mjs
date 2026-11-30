@@ -1,3 +1,4 @@
+import {validCommentSettings} from "./tracker-model.mjs";
 export function validateEvent(e) {
   const errors=[];
   const check=(ok,msg)=>{if(!ok)errors.push(msg)};
@@ -83,6 +84,7 @@ export function validateEvent(e) {
     const c=e.presentation.categories,allowed=["overview","schedule","teams","gifts","missions","points","bonus","rankings","rewards"];
     check(Array.isArray(c)&&c.length<=allowed.length&&c.every(r=>obj(r)&&Object.keys(r).every(k=>["key","label","mode"].includes(k))&&allowed.includes(r.key)&&typeof r.label==="string"&&r.label.trim().length>0&&r.label.length<=40&&["show","merge","hide"].includes(r.mode)&&(r.key!=="overview"||r.mode==="show"))&&new Set(c.map(r=>r.key)).size===c.length,"presentation categories");
   }
+  if(obj(e.presentation)&&e.presentation.comments!==undefined)check(validCommentSettings(e.presentation.comments),"定期コメント設定：文章・変数・文字数設定を確認してください");
   return errors;
 }
 
