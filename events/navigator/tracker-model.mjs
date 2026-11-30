@@ -46,3 +46,59 @@ export function commentMessages(event,rows,counts,filters,{kind="remaining",maxL
  if(current!==prefix)messages.push(current);
  return messages;
 }
+
+
+// Phase 4-D: event-specific editable templates.
+export function defaultCommentSettings(){return {maxLength:80,fanMark:"",templates:[
+{id:"remaining",category:"ミッション状況",name:"残りミッション",kind:"remaining",enabled:true,text:"{イベント名}｜{残りミッション}"},
+{id:"done",category:"達成報告",name:"達成報告",kind:"done",enabled:true,text:"{イベント名}｜{ミッション名}達成！{推しマ}"},
+{id:"intro",category:"初見さん向け",name:"初見さん向け",kind:"static",enabled:true,text:"{イベント名}参加中！初見さんも気軽にコメント・Tapで楽しんでください♪{推しマ}"},
+{id:"battle",category:"バトル中",name:"バトル中",kind:"static",enabled:true,text:"{イベント名}参戦中！応援ありがとうございます♪{推しマ}"},
+{id:"thanks",category:"感謝",name:"感謝",kind:"static",enabled:true,text:"応援・コメントありがとうございます！{推しマ}"}
+]}}
+
+export function validCommentSettings(c){
+ const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+ const str=(x,min,max)=>typeof x==="string"&&x.trim().length>=min&&x.length<=max;
+ if(!obj(c)||Object.keys(c).some(k=>!["maxLength","fanMark","templates"].includes(k))||![80,141].includes(c.maxLength)||!str(c.fanMark,0,24)||!Array.isArray(c.templates)||c.templates.length>40)return false;
+ const ids=new Set();
+ return c.templates.every(t=>{
+  if(!obj(t)||Object.keys(t).some(k=>!["id","category","name","kind","enabled","text"].includes(k))||!str(t.id,1,60)||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t.id)||ids.has(t.id)||!str(t.category,1,24)||!str(t.name,1,40)||!str(t.text,1,500)||!["remaining","done","static"].includes(t.kind)||typeof t.enabled!=="boolean")return false;
+  ids.add(t.id);const tokens=[...t.text.matchAll(/\{([^{}]+)\}/g)].map(m=>m[1]);const allowed=["イベント名","推しマ",...(t.kind==="remaining"?["残りミッション","ミッション名","残り数"]:t.kind==="done"?["ミッション名"]:[])];
+  if(tokens.some(k=>!allowed.includes(k))||/[{}]/.test(t.text.replace(/\{[^{}]+\}/g,"")))return false;
+  if(t.kind==="remaining"&&!tokens.some(k=>["残りミッション","残り数"].includes(k)))return false;
+  if(t.kind==="done"&&!tokens.includes("ミッション名"))return false;
+  return !/コイン|coin|課金|購入|投げて|投げよう|円|¥|￥/iu.test(t.text+" "+c.fanMark);
+ });
+}
+
+export function getCommentSettings(event){const c=event.presentation?.comments;return c===undefined?defaultCommentSettings():validCommentSettings(c)?JSON.parse(JSON.stringify(c)):{maxLength:80,fanMark:"",templates:[]}}
+
+export function renderCommentTemplate(event,rows,counts,filters,template,{maxLength,includeTitle=true,fanMark=""}={}){
+ const max=maxLength===141?141:80,unsafe=s=>/コイン|coin|課金|購入|投げて|投げよう|円|¥|￥/iu.test(s);
+ const clean=s=>String(s??"").replace(/[\r\n\t]+/g," ").trim();
+ const title=includeTitle&&!unsafe(clean(event.title))?clean(event.title):"";
+ const unit={gift_quantity:"個",unique_people:"人",person_occurrences:"人（延べ）",likes:"回",follows:"件",minutes:"分",visits:"回",comments:"件",manual:"回"};
+ const fallback={gift_quantity:"ギフト",unique_people:"人数",person_occurrences:"延べ人数",likes:"Tap",follows:"フォロー",minutes:"配信時間",visits:"訪問",comments:"コメント",manual:"ミッション"};
+ const fit=(value,vars={})=>clean(value.replace(/\{([^{}]+)\}/g,(_,k)=>({"イベント名":title,"推しマ":fanMark,...vars})[k]??"")).replace(/^[｜|\s]+|[｜|\s]+$/g,"").trim();
+ const messages=[],errors=[];
+ const push=s=>{if(!s)return;if(unsafe(s)){errors.push("コイン・課金関連の表現はコピー対象外です。");return}if(s.length>max){errors.push("文字数超過（"+s.length+"/"+max+"）：文章またはイベント名を短くしてください。");return}messages.push(s)};
+ if(!validCommentSettings({maxLength:max,fanMark,templates:[template]}))return {messages:[],errors:["テンプレートの設定を確認してください。"]};
+ if(template.kind==="static"){push(fit(template.text));return {messages,errors}}
+ const items=[];
+ for(const m of rows){
+  const k=countKey(m,filters),recorded=Object.hasOwn(counts,k)&&Number.isSafeInteger(counts[k])&&counts[k]>=0,p=progress(m,recorded?counts[k]:0);
+  const gift=event.gifts.find(g=>g.id===m.giftId);let name=clean(gift?.name||m.name);
+  if(gift&&["unique_people","person_occurrences"].includes(m.metric))name+="（"+(m.metric==="unique_people"?"人数":"延べ人数")+"）";
+  if(!name||unsafe(name))name=fallback[m.metric]||"ミッション";
+  if(template.kind==="done"&&(!recorded||p.remaining!==0||p.provisional))continue;
+  if(template.kind==="remaining"&&recorded&&p.remaining===0&&!p.provisional)continue;
+  const remain=!recorded?"未記録":p.remaining===null?"上限未確定":p.remaining===0?"達成相当（暫定）":"残り"+p.remaining.toLocaleString("ja-JP")+(unit[m.metric]||"")+(p.provisional?"（暫定）":"");
+  items.push({name,remain,line:name+"："+remain});
+ }
+ if(!items.length)return {messages:[],errors:[template.kind==="done"?"確認済みの達成ミッションはありません。":"表示対象の未達成ミッションはありません。"]};
+ const perItem=template.text.includes("{ミッション名}")||template.text.includes("{残り数}")||template.kind==="done";
+ if(perItem)for(const i of items)push(fit(template.text,{"ミッション名":i.name,"残り数":i.remain,"残りミッション":i.line}));
+ else{let group=[];for(const i of items){const next=[...group,i.line];if(group.length&&fit(template.text,{"残りミッション":next.join("｜")}).length>max){push(fit(template.text,{"残りミッション":group.join("｜")}));group=[]}group.push(i.line)}if(group.length)push(fit(template.text,{"残りミッション":group.join("｜")}))}
+ return {messages,errors:[...new Set(errors)]};
+}
