@@ -1,3 +1,4 @@
+import {validCommentSettings} from "./tracker-model.mjs";
 export function createDraftStore(storage, clock=()=>new Date().toISOString(), makeId=()=>crypto.randomUUID()){
   const key="kazz-event-navigator-drafts-v1", max=100, maxSize=1500000;
   const clone=x=>JSON.parse(JSON.stringify(x));
@@ -20,6 +21,7 @@ export function createDraftStore(storage, clock=()=>new Date().toISOString(), ma
   function shape(x){
     if(!object(x)||x.schemaVersion!==1||x.timezone!=="Asia/Tokyo"||!["draft","reviewed"].includes(x.status)||!str(x.slug)||!str(x.title)||!str(x.summary)||!num(x.revision)||!object(x.presentation)||!/^#[0-9a-f]{6}$/i.test(x.presentation.accent))return false;
     if(x.presentation.categories!==undefined){const c=x.presentation.categories,allowed=["overview","schedule","teams","gifts","missions","points","bonus","rankings","rewards"];if(!Array.isArray(c)||c.length>allowed.length||!c.every(r=>object(r)&&Object.keys(r).every(k=>["key","label","mode"].includes(k))&&allowed.includes(r.key)&&str(r.label)&&r.label.trim().length>0&&r.label.length<=40&&["show","merge","hide"].includes(r.mode)&&(r.key!=="overview"||r.mode==="show"))||new Set(c.map(r=>r.key)).size!==c.length)return false}
+    if(x.presentation.comments!==undefined&&!validCommentSettings(x.presentation.comments))return false;
     return Object.entries(shapes).every(([k,fn])=>Array.isArray(x[k])&&x[k].length<=500&&x[k].every(y=>object(y)&&str(y.id)&&fn(y)));
   }
   function decode(raw){
