@@ -8,6 +8,7 @@ import {config} from "./cloud-config.mjs";
 import {analysisPrompt,importEvent} from "./chatgpt-import.mjs";
 import {generateEventPage,categorySettings,categoryDefinitions} from "./event-page.mjs";
 import {mountTracker} from "./tracker-ui.mjs";
+import {defaultCommentSettings,getCommentSettings,validCommentSettings,renderCommentTemplate,countKey} from "./tracker-model.mjs";
 import {createAssetStore,compressImage,validSlot} from "./image-store.mjs";
 import {makeSnapshot,createPublicationStore} from "./publication-store.mjs";
 "use strict";
@@ -92,6 +93,7 @@ function validateEvent(e) {
   }
   for(const r of rows("rewards"))check(name(r.name)&&typeof r.description==="string",r.id+" reward");
   check(obj(e.presentation)&&typeof e.presentation.accent==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.presentation.accent),"presentation accent");
+  if(obj(e.presentation)&&e.presentation.comments!==undefined)check(validCommentSettings(e.presentation.comments),"定期コメント設定：文章・変数・文字数設定を確認してください");
   return errors;
 }
 
@@ -129,7 +131,7 @@ function giftCost(m,gift) {
   const labels={creator:"配信者",viewer:"視聴者",confirmed:"確認済み",provisional:"暫定",conflict:"資料不一致",unknown:"未確認",day:"日次",phase:"ラウンド内",event:"イベント期間",gift_quantity:"ギフト個数",unique_people:"異なる視聴者数",person_occurrences:"延べ人数",likes:"いいね",follows:"フォロー",minutes:"分",visits:"訪問",comments:"コメント",manual:"手動判定",coins:"コイン",diamonds:"ダイヤモンド",event_pt:"イベントpt",support_pt:"応援pt",vote_ticket:"通常投票券",special_ticket:"特別投票券",lottery_pt:"抽選pt"};
   const l=x=>labels[x]||x;
   const units=["event_pt","support_pt","vote_ticket","special_ticket","lottery_pt"];
-  const categories=[["basic","基本情報","01"],["sources","資料・出典","02"],["phases","開催日程","03"],["teams","チーム","04"],["gifts","限定ギフト","05"],["missions","ミッション","06"],["pointRules","ポイントルール","07"],["multipliers","ボーナスタイム","08"],["rewards","ランキング・特典","09"],["review","入力確認","10"],["import","ChatGPT取り込み","11"],["page","専用ページ生成","12"],["images","画像管理","13"],["publication","公開管理","14"],["layout","カテゴリ表示設定","15"]];
+  const categories=[["basic","基本情報","01"],["sources","資料・出典","02"],["phases","開催日程","03"],["teams","チーム","04"],["gifts","限定ギフト","05"],["missions","ミッション","06"],["pointRules","ポイントルール","07"],["multipliers","ボーナスタイム","08"],["rewards","ランキング・特典","09"],["review","入力確認","10"],["import","ChatGPT取り込み","11"],["page","専用ページ生成","12"],["images","画像管理","13"],["publication","公開管理","14"],["layout","カテゴリ表示設定","15"],["comments","定期コメント設定","16"]];
   let state=copy(sample),active="basic",dirty=false,current=null,busy=false,cloud=null,loggedIn=false,assets=null,publications=null;
   const scope=[["audience","対象","select",["creator","viewer"]],["certainty","確認状態","select",["confirmed","provisional","conflict","unknown"]],["phaseIds","対象日程ID（空欄＝全対象）","refs","phases"],["teamIds","対象チームID（空欄＝全対象）","refs","teams"],["sourceIds","出典ID（必須）","refs","sources"]];
   const fields={
@@ -223,8 +225,43 @@ function giftCost(m,gift) {
       box.append(button("標準の表示設定に戻す",()=>{if(ask("カテゴリ名・順番・表示方法を標準に戻しますか？")){delete state.presentation.categories;mark();if(onEdit)onEdit();render()}}));
     };render();
   }
+  function renderCommentSettings(parent){
+    const config=copy(state.presentation.comments??defaultCommentSettings()),box=node("div","layout-settings"),status=node("div","notice");parent.append(box,status);
+    const commit=()=>{state.presentation.comments=copy(config);mark();status.textContent=validCommentSettings(config)?"設定形式OK｜既存の保存ボタンで下書き保存":"入力内容・変数を確認してください";status.className=validCommentSettings(config)?"notice":"notice warning"};
+    const render=()=>{
+      box.replaceChildren();
+      const defaults=node("div","field-grid"),limit=node("select"),markInput=node("input");
+      for(const n of [80,141]){const o=node("option","",n+"文字");o.value=String(n);limit.append(o)}limit.value=String(config.maxLength);limit.setAttribute("aria-label","標準文字数");limit.addEventListener("change",()=>{config.maxLength=Number(limit.value);commit();render()});
+      markInput.value=config.fanMark;markInput.maxLength=24;markInput.setAttribute("aria-label","推しマ");markInput.addEventListener("input",()=>{config.fanMark=markInput.value;commit();updateAll()});
+      const wrap=(label,input)=>{const l=node("label","field");l.append(node("span","field-label",label),input);return l};
+      defaults.append(wrap("標準文字数",limit),wrap("推しマ・絵文字",markInput));box.append(defaults,node("p","muted","利用可能な変数：{イベント名} {推しマ}。ミッション状況では {残りミッション} {ミッション名} {残り数}、達成報告では {ミッション名}。コイン・課金関連の表現は使用不可。"));
+      const updates=[];const updateAll=()=>updates.forEach(fn=>fn());
+      for(let i=0;i<config.templates.length;i++){
+        const t=config.templates[i],card=node("section","preview-tile"),tools=node("div","layout-setting-row"),grid=node("div","field-grid"),preview=node("div","notice"),area=node("textarea");
+        const up=button("↑",()=>{[config.templates[i-1],config.templates[i]]=[config.templates[i],config.templates[i-1]];commit();render()}),down=button("↓",()=>{[config.templates[i+1],config.templates[i]]=[config.templates[i],config.templates[i+1]];commit();render()});up.disabled=i===0;down.disabled=i===config.templates.length-1;
+        const visible=node("input");visible.type="checkbox";visible.checked=t.enabled;visible.addEventListener("change",()=>{t.enabled=visible.checked;commit()});
+        tools.append(node("strong","",String(i+1)),wrap("表示する",visible),up,down,button("削除",()=>{if(ask("この定期コメントを削除しますか？")){config.templates.splice(i,1);commit();render()}},"danger"));
+        const textField=(label,key,max)=>{const input=node("input");input.value=t[key];input.maxLength=max;input.addEventListener("input",()=>{t[key]=input.value;commit();updatePreview()});return wrap(label,input)};
+        const kind=node("select");for(const [v,label] of [["static","固定文"],["remaining","ミッション状況"],["done","達成報告"]]){const o=node("option","",label);o.value=v;kind.append(o)}kind.value=t.kind;kind.addEventListener("change",()=>{t.kind=kind.value;commit();updatePreview()});
+        area.rows=4;area.maxLength=500;area.value=t.text;area.setAttribute("aria-label","定期コメント本文");area.addEventListener("input",()=>{t.text=area.value;commit();updatePreview()});
+        grid.append(textField("カテゴリ名","category",24),textField("コメント名","name",40),wrap("生成方法",kind));
+        const updatePreview=()=>{
+          const sampleMission={id:"preview",name:"サンプルミッション",metric:"gift_quantity",target:10,limit:1,audience:"creator",period:"day",teamIds:[],phaseIds:[],certainty:"confirmed",rewards:[]};
+          const filters={team:"",phase:"",day:"2026-01-01"},counts={[countKey(sampleMission,filters)]:t.kind==="done"?10:3};
+          const result=renderCommentTemplate(state,[sampleMission],counts,filters,t,{maxLength:config.maxLength,fanMark:config.fanMark});
+          preview.replaceChildren(node("strong","","プレビュー（架空の進捗）"));
+          for(const m of result.messages)preview.append(node("p","",m),node("small","muted",m.length+"/"+config.maxLength+"文字"));
+          for(const err of result.errors)preview.append(node("p","error",err));
+        };
+        updates.push(updatePreview);card.append(tools,grid,wrap("コメント本文",area),preview);box.append(card);updatePreview();
+      }
+      const plus=button("＋ 定期コメント追加",()=>{let n=1;while(config.templates.some(t=>t.id==="custom-"+n))n++;config.templates.push({id:"custom-"+n,category:"その他",name:"新規コメント",kind:"static",enabled:true,text:"{イベント名}参戦中！{推しマ}"});commit();render()},"primary");plus.disabled=config.templates.length>=40;
+      box.append(plus,button("標準テンプレートに戻す",()=>{if(ask("編集済みの定期コメントを標準設定に戻しますか？")){Object.assign(config,defaultCommentSettings());commit();render()}}));
+    };render();status.textContent="変更はイベントごとに保存されます。公開ページへの反映は従来どおり明示的な公開更新が必要です。";
+  }
   function renderEditor(){
     const e=get("editor");e.replaceChildren();get("workspace").classList.toggle("page-mode",active==="page"||active==="images"||active==="publication");get("workspace").classList.toggle("compact-preview",active==="page");
+    if(active==="comments"){sectionTitle(e,"定期コメント設定","イベントごとの文章・カテゴリ・表示順・文字数を編集します。");renderCommentSettings(e);return;}
     if(active==="layout"){
       sectionTitle(e,"カテゴリ表示設定","表示方法・名称・順番をイベントごとに変更できます。概要は必須です。データのない項目は表示されません。");
       renderLayoutSettings(e);
