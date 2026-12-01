@@ -164,7 +164,7 @@ export function eventCommentCandidates(event,config,batchSize=5){
   const name=clean(m.name),gift=byId.get(m.giftId),period=periodName[m.period]||"ミッション",audience=m.audience==="viewer"?"視聴者向け":"配信者向け";
   if(!name||unsafe(name)||name.length>42||(m.giftId&&!gift))continue;
   const teams=m.teamIds?.length?"チーム別・":"";
-  const detail=m.certainty==="confirmed"?"条件はイベント情報で確認♪":"詳細・条件はイベント情報で確認♪";
+  const detail=m.certainty==="confirmed"?"条件はイベント情報で確認♪":"（暫定）条件はイベント情報で確認♪";
   add("mission:"+m.audience+":"+m.period+":"+name+":"+teams,"ミッション詳細",name+"の案内",period+"｜"+teams+audience+"「"+name+"」"+detail+"{推しマ}");
  }
  // Alternative wording grounded in named event gifts, rather than re-adding the default text.
