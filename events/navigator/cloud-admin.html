@@ -8,7 +8,7 @@ import {config} from "./cloud-config.mjs";
 import {analysisPrompt,importEvent} from "./chatgpt-import.mjs";
 import {generateEventPage,categorySettings,categoryDefinitions} from "./event-page.mjs";
 import {mountTracker} from "./tracker-ui.mjs";
-import {eventCommentDefaults,getCommentSettings,validCommentSettings,renderCommentTemplate,countKey} from "./tracker-model.mjs";
+import {eventCommentDefaults,eventCommentCandidates,getCommentSettings,validCommentSettings,renderCommentTemplate,countKey} from "./tracker-model.mjs";
 import {createAssetStore,compressImage,validSlot} from "./image-store.mjs";
 import {makeSnapshot,createPublicationStore} from "./publication-store.mjs";
 "use strict";
@@ -240,6 +240,16 @@ function giftCost(m,gift) {
     const commit=()=>{state.presentation.comments=copy(config);mark();status.textContent=validCommentSettings(config)?"設定形式OK｜既存の保存ボタンで下書き保存":"入力内容・変数を確認してください";status.className=validCommentSettings(config)?"notice":"notice warning"};
     const render=()=>{
       box.replaceChildren();
+      const candidateInfo=eventCommentCandidates(state,config),candidateStatus=node("p","hint",config.templates.length+"/40件｜追加できる候補 "+Math.min(candidateInfo.available,candidateInfo.capacity)+"件"),candidatePanel=node("div","notice");
+      candidatePanel.setAttribute("role","status");candidatePanel.append(candidateStatus);
+      const addCandidates=button("イベント情報から候補を追加（最大5件）",()=>{
+        const result=eventCommentCandidates(state,config);
+        if(!result.templates.length){candidateStatus.textContent=result.capacity===0?"40件の上限に達しています。不要なコメントを削除すると追加できます。":"追加できる重複のない候補はすべて追加済みです。手動で新規追加できます。";return}
+        config.templates.push(...result.templates);commit();render();
+        const message=result.templates.length+"件追加しました："+result.templates.map(t=>t.name).join("、")+"。既存のコメントは維持しています。";
+        status.textContent=message;const latest=box.querySelector("[data-comment-result]");if(latest)latest.textContent=message;
+      },"primary");
+      candidatePanel.append(addCandidates);const candidateResult=node("p","hint","追加したコメントは一覧の末尾に表示します。");candidateResult.setAttribute("data-comment-result","true");candidatePanel.append(candidateResult);box.append(candidatePanel);
       const defaults=node("div","field-grid"),limit=node("select"),markInput=node("input");
       for(const n of [80,141]){const o=node("option","",n+"文字");o.value=String(n);limit.append(o)}limit.value=String(config.maxLength);limit.setAttribute("aria-label","標準文字数");limit.addEventListener("change",()=>{config.maxLength=Number(limit.value);commit();render()});
       markInput.value=config.fanMark;markInput.maxLength=24;markInput.setAttribute("aria-label","推しマ");markInput.addEventListener("input",()=>{config.fanMark=markInput.value;commit();updateAll()});
@@ -266,7 +276,7 @@ function giftCost(m,gift) {
         updates.push(updatePreview);card.append(tools,grid,wrap("コメント本文",area),preview);box.append(card);updatePreview();
       }
       const plus=button("＋ 定期コメント追加",()=>{let n=1;while(config.templates.some(t=>t.id==="custom-"+n))n++;config.templates.push({id:"custom-"+n,category:"その他",name:"新規コメント",kind:"static",enabled:true,text:"{イベント名}参戦中！{推しマ}"});commit();render()},"primary");plus.disabled=config.templates.length>=40;
-      box.append(plus,button("イベント情報から候補を追加",()=>{const existing=new Set(config.templates.map(t=>t.id)),texts=new Set(config.templates.map(t=>t.text));let added=0;for(const t of eventCommentDefaults(state).templates){if(config.templates.length>=40)break;if(existing.has(t.id)||texts.has(t.text))continue;config.templates.push(t);existing.add(t.id);texts.add(t.text);added++}if(added){commit();render()}status.textContent=added?added+"件の候補を追加しました。編集済みコメントは維持しています。":"追加できる未登録候補はありません。"}),button("イベント別初期コメントに戻す",()=>{if(ask("現在の編集済みコメントを置き換えますか？ 推しマと文字数の設定は維持します。")){config.templates=eventCommentDefaults(state).templates;commit();render()}}));
+      box.append(plus,button("イベント別初期コメントに戻す",()=>{if(ask("現在の編集済みコメントを置き換えますか？ 推しマと文字数の設定は維持します。")){config.templates=eventCommentDefaults(state).templates;commit();render()}}));
     };render();status.textContent=state.presentation.comments===undefined?"登録済みイベント情報から初期コメントを表示しています。編集・保存できます。":"イベントに保存されたコメント設定です。公開反映には明示的な公開更新が必要です。";
   }
   function renderEditor(){
