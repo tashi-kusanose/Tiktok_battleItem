@@ -141,3 +141,44 @@ export function renderCommentTemplate(event,rows,counts,filters,template,{maxLen
  else{let group=[];for(const i of items){const next=[...group,i.line];if(group.length&&fit(template.text,{"残りミッション":next.join("｜")}).length>max){push(fit(template.text,{"残りミッション":group.join("｜")}));group=[]}group.push(i.line)}if(group.length)push(fit(template.text,{"残りミッション":group.join("｜")}))}
  return {messages,errors:[...new Set(errors)]};
 }
+
+// Additional candidates: distinct from defaults, bounded batches, no overwrite.
+export function eventCommentCandidates(event,config,batchSize=5){
+ const max=config.maxLength===141?141:80,remaining=Math.max(0,40-config.templates.length);
+ const unsafe=s=>/コイン|coin|課金|購入|投げて|投げよう|円|¥|￥|[{}]/iu.test(s);
+ const clean=s=>typeof s==="string"?s.replace(/[\r\n\t]+/g," ").trim():"";
+ const allowed=x=>["confirmed","provisional"].includes(x.certainty);
+ const stableId=(key)=>{let n=2166136261;for(const c of key)n=Math.imul(n^c.codePointAt(0),16777619);return "candidate-"+(n>>>0).toString(36)};
+ const candidates=[...eventCommentDefaults(event).templates];
+ const add=(key,category,name,text)=>{
+  const t={id:stableId(key),category,name:name.slice(0,40),kind:"static",enabled:true,text};
+  if(validCommentSettings({maxLength:max,fanMark:config.fanMark,templates:[t]})&&renderCommentTemplate(event,[],{}, {},t,{maxLength:max,fanMark:config.fanMark}).messages.length)candidates.push(t)
+ };
+ const gifts=event.gifts.filter(g=>allowed(g)&&clean(g.name)&&!unsafe(clean(g.name))&&clean(g.name).length<=32);
+ const missions=event.missions.filter(allowed);
+ const periodName={day:"デイリー",phase:"期間別",event:"イベント期間"};
+ const unit={gift_quantity:"個",unique_people:"人",person_occurrences:"人（延べ）",likes:"回",follows:"件",minutes:"分",visits:"回",comments:"件"};
+ const byId=new Map(gifts.map(g=>[g.id,g]));
+ // One distinct guide per actual mission condition, without implying a team-specific target applies to everyone.
+ for(const m of missions){
+  const name=clean(m.name),gift=byId.get(m.giftId),period=periodName[m.period]||"ミッション",audience=m.audience==="viewer"?"視聴者向け":"配信者向け";
+  if(!name||unsafe(name)||name.length>42||(m.giftId&&!gift))continue;
+  const teams=m.teamIds?.length?"チーム別・":"";
+  const detail=m.certainty==="confirmed"?"条件はイベント情報で確認♪":"詳細・条件はイベント情報で確認♪";
+  add("mission:"+m.audience+":"+m.period+":"+name+":"+teams,"ミッション詳細",name+"の案内",period+"｜"+teams+audience+"「"+name+"」"+detail+"{推しマ}");
+ }
+ // Alternative wording grounded in named event gifts, rather than re-adding the default text.
+ for(const g of gifts){
+  const name=clean(g.name);
+  add("gift:"+g.id,"ギフト案内",name+"の確認","イベント対象ギフト「"+name+"」♪ 対象メンバー・達成条件はイベント情報でご確認ください{推しマ}");
+ }
+ if(missions.some(m=>m.metric==="likes"))add("tap","Tap","Tapの案内","Tap（いいね）もイベントミッションの対象です♪ 初見さんも気軽に楽しんでください{推しマ}");
+ if(missions.some(m=>m.metric==="follows"))add("follow","フォロー","フォローの案内","フォローミッションもあります♪ 気になる方はイベント情報をご確認ください{推しマ}");
+ const ids=new Set(config.templates.map(t=>t.id)),texts=new Set(config.templates.map(t=>t.text.trim())),fresh=[];
+ for(const t of candidates){
+  if(ids.has(t.id)||texts.has(t.text.trim()))continue;
+  if(t.kind==="static"&&!renderCommentTemplate(event,[],{}, {},t,{maxLength:max,fanMark:config.fanMark}).messages.length)continue;
+  ids.add(t.id);texts.add(t.text.trim());fresh.push(t);
+ }
+ return {available:fresh.length,capacity:remaining,templates:fresh.slice(0,Math.min(remaining,batchSize))};
+}
