@@ -8,7 +8,7 @@ import {config} from "./cloud-config.mjs";
 import {analysisPrompt,importEvent} from "./chatgpt-import.mjs";
 import {generateEventPage,categorySettings,categoryDefinitions} from "./event-page.mjs";
 import {mountTracker} from "./tracker-ui.mjs";
-import {defaultCommentSettings,getCommentSettings,validCommentSettings,renderCommentTemplate,countKey} from "./tracker-model.mjs";
+import {eventCommentDefaults,getCommentSettings,validCommentSettings,renderCommentTemplate,countKey} from "./tracker-model.mjs";
 import {createAssetStore,compressImage,validSlot} from "./image-store.mjs";
 import {makeSnapshot,createPublicationStore} from "./publication-store.mjs";
 "use strict";
@@ -236,7 +236,7 @@ function giftCost(m,gift) {
     };render();
   }
   function renderCommentSettings(parent){
-    const config=copy(state.presentation.comments??defaultCommentSettings()),box=node("div","layout-settings"),status=node("div","notice");parent.append(box,status);
+    const config=copy(state.presentation.comments??eventCommentDefaults(state)),box=node("div","layout-settings"),status=node("div","notice");parent.append(status,box);
     const commit=()=>{state.presentation.comments=copy(config);mark();status.textContent=validCommentSettings(config)?"設定形式OK｜既存の保存ボタンで下書き保存":"入力内容・変数を確認してください";status.className=validCommentSettings(config)?"notice":"notice warning"};
     const render=()=>{
       box.replaceChildren();
@@ -244,7 +244,7 @@ function giftCost(m,gift) {
       for(const n of [80,141]){const o=node("option","",n+"文字");o.value=String(n);limit.append(o)}limit.value=String(config.maxLength);limit.setAttribute("aria-label","標準文字数");limit.addEventListener("change",()=>{config.maxLength=Number(limit.value);commit();render()});
       markInput.value=config.fanMark;markInput.maxLength=24;markInput.setAttribute("aria-label","推しマ");markInput.addEventListener("input",()=>{config.fanMark=markInput.value;commit();updateAll()});
       const wrap=(label,input)=>{const l=node("label","field");l.append(node("span","field-label",label),input);return l};
-      defaults.append(wrap("標準文字数",limit),wrap("推しマ・絵文字",markInput));box.append(defaults,node("p","muted","利用可能な変数：{イベント名} {推しマ}。ミッション状況では {残りミッション} {ミッション名} {残り数}、達成報告では {ミッション名}。コイン・課金関連の表現は使用不可。"));
+      defaults.append(wrap("標準文字数",limit),wrap("推しマ・絵文字",markInput));box.append(defaults,node("p","muted","初期コメントは画像解析時に生成します。設定がない既存イベントには、登録済みギフト・ミッションから候補を自動作成します。文章は編集・追加できます。"),node("p","muted","利用可能な変数：{イベント名} {推しマ}。ミッション状況では {残りミッション} {ミッション名} {残り数}、達成報告では {ミッション名}。コイン・課金関連の表現は使用不可。"));
       const updates=[];const updateAll=()=>updates.forEach(fn=>fn());
       for(let i=0;i<config.templates.length;i++){
         const t=config.templates[i],card=node("section","preview-tile"),tools=node("div","layout-setting-row"),grid=node("div","field-grid"),preview=node("div","notice"),area=node("textarea");
@@ -266,8 +266,8 @@ function giftCost(m,gift) {
         updates.push(updatePreview);card.append(tools,grid,wrap("コメント本文",area),preview);box.append(card);updatePreview();
       }
       const plus=button("＋ 定期コメント追加",()=>{let n=1;while(config.templates.some(t=>t.id==="custom-"+n))n++;config.templates.push({id:"custom-"+n,category:"その他",name:"新規コメント",kind:"static",enabled:true,text:"{イベント名}参戦中！{推しマ}"});commit();render()},"primary");plus.disabled=config.templates.length>=40;
-      box.append(plus,button("標準テンプレートに戻す",()=>{if(ask("編集済みの定期コメントを標準設定に戻しますか？")){Object.assign(config,defaultCommentSettings());commit();render()}}));
-    };render();status.textContent="変更はイベントごとに保存されます。公開ページへの反映は従来どおり明示的な公開更新が必要です。";
+      box.append(plus,button("イベント情報から候補を追加",()=>{const existing=new Set(config.templates.map(t=>t.id)),texts=new Set(config.templates.map(t=>t.text));let added=0;for(const t of eventCommentDefaults(state).templates){if(config.templates.length>=40)break;if(existing.has(t.id)||texts.has(t.text))continue;config.templates.push(t);existing.add(t.id);texts.add(t.text);added++}if(added){commit();render()}status.textContent=added?added+"件の候補を追加しました。編集済みコメントは維持しています。":"追加できる未登録候補はありません。"}),button("イベント別初期コメントに戻す",()=>{if(ask("現在の編集済みコメントを置き換えますか？ 推しマと文字数の設定は維持します。")){config.templates=eventCommentDefaults(state).templates;commit();render()}}));
+    };render();status.textContent=state.presentation.comments===undefined?"登録済みイベント情報から初期コメントを表示しています。編集・保存できます。":"イベントに保存されたコメント設定です。公開反映には明示的な公開更新が必要です。";
   }
   function renderEditor(){
     const e=get("editor");e.replaceChildren();get("workspace").classList.toggle("page-mode",active==="page"||active==="images"||active==="publication");get("workspace").classList.toggle("compact-preview",active==="page");
@@ -388,7 +388,7 @@ function giftCost(m,gift) {
       };show();return;
     }
     if(active==="import"){
-      sectionTitle(e,"ChatGPTからイベント情報を取り込む","画像解析は現在のChatGPTで行います。API連携や自動公開は行いません。");
+      sectionTitle(e,"ChatGPTからイベント情報を取り込む","画像解析時にイベント情報と定期コメントをまとめて生成します。API連携や自動公開は行いません。");
       const promptBox=node("textarea","");promptBox.value=analysisPrompt;promptBox.readOnly=true;promptBox.rows=5;promptBox.setAttribute("aria-label","画像解析用プロンプト");
       const status=node("p","hint","");
       e.append(node("h3","","1. 解析用の指示文をコピー"),promptBox,button("指示文をコピー",async()=>{try{await navigator.clipboard.writeText(analysisPrompt);status.textContent="コピーしました。ChatGPTでイベント画像と一緒に送信してください。"}catch{promptBox.select();status.textContent="自動コピーできません。選択された文章を手動でコピーしてください。"}}),node("p","muted","2. ChatGPTに画像と指示文を送信し、生成されたJSONを下に貼り付けます。"));
@@ -399,10 +399,10 @@ function giftCost(m,gift) {
           const r=importEvent(input.value,createDraftStore({getItem:()=>null,setItem:()=>{}}).shape,validateEvent);
           if(!canLeave())return;
           state=r.event;current=null;loadError="";dirty=true;active="basic";renderNav();renderEditor();renderStatus();renderPreview();
-          msg("ChatGPTデータを新規下書きに取り込みました。確認後に保存してください。");
+          msg("イベント情報と定期コメント "+r.event.presentation.comments.templates.length+"件を新規下書きに取り込みました。16 定期コメント設定から編集できます。");
         }catch(err){review.textContent=err.message;review.className="notice warning"}
       },"primary");
-      e.append(node("h3","","3. JSONを貼り付けて検証"),input,button("形式チェック",()=>{try{const r=importEvent(input.value,createDraftStore({getItem:()=>null,setItem:()=>{}}).shape,validateEvent);review.textContent=r.event.title+" / ギフト "+r.event.gifts.length+"件 / ミッション "+r.event.missions.length+"件。形式OK。AI出力は要確認です。";review.className="notice ok"}catch(err){review.textContent=err.message;review.className="notice warning"}}),review,apply,status,node("p","muted","既存の保存済みイベントは上書きしません。取り込み後は未保存の新規下書きとなります。AIが確認済みとした項目も暫定に戻します。"));
+      e.append(node("h3","","3. JSONを貼り付けて検証"),input,button("形式チェック",()=>{try{const r=importEvent(input.value,createDraftStore({getItem:()=>null,setItem:()=>{}}).shape,validateEvent);review.textContent=r.event.title+" / ギフト "+r.event.gifts.length+"件 / ミッション "+r.event.missions.length+"件 / 定期コメント "+r.event.presentation.comments.templates.length+"件（"+(r.commentOrigin==="image-analysis"?"画像解析JSON":"登録情報から自動生成")+"）。形式OK。AI出力は要確認です。";review.className="notice ok"}catch(err){review.textContent=err.message;review.className="notice warning"}}),review,apply,status,node("p","muted","既存の保存済みイベントは上書きしません。取り込み後は未保存の新規下書きとなります。AIが確認済みとした項目も暫定に戻します。"));
       return;
     }
     if(active==="basic"){
