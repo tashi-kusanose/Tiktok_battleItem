@@ -72,7 +72,46 @@ export function validCommentSettings(c){
  });
 }
 
-export function getCommentSettings(event){const c=event.presentation?.comments;return c===undefined?defaultCommentSettings():validCommentSettings(c)?JSON.parse(JSON.stringify(c)):{maxLength:80,fanMark:"",templates:[]}}
+export function eventCommentDefaults(event){
+ const c=defaultCommentSettings(),unsafe=s=>/コイン|coin|課金|購入|投げて|投げよう|円|¥|￥|[{}]/iu.test(s);
+ const clean=s=>typeof s==="string"?s.replace(/[\r\n\t]+/g," ").trim():"";
+ const title=clean(event.title),titleSize=title&&!unsafe(title)?title.length:0;
+ const validName=s=>s&&s.length<=32&&!unsafe(s);
+ const rows=Array.isArray(event.missions)?event.missions:[];
+ const gifts=Array.isArray(event.gifts)?event.gifts:[];
+ const available=gifts.filter(g=>["confirmed","provisional"].includes(g.certainty)&&validName(clean(g.name)));
+ const missionRows=rows.filter(m=>["confirmed","provisional"].includes(m.certainty));
+ const referenced=new Set(missionRows.map(m=>m.giftId).filter(Boolean));
+ const named=[...new Set(available.filter(g=>referenced.has(g.id)).map(g=>clean(g.name)))];
+ const giftNames=named.length?named:[...new Set(available.map(g=>clean(g.name)))];
+ const has=metric=>missionRows.some(m=>m.metric===metric);
+ const fit=body=>body.replaceAll("{イベント名}",title&&!unsafe(title)?title:"").replaceAll("{推しマ}","").length<=80;
+ const add=(id,category,name,text)=>{const t={id,category,name,kind:"static",enabled:true,text};if(fit(text)&&validCommentSettings({...c,templates:[t]}))c.templates.push(t)};
+ const activities=[...(has("likes")?["Tap"]:[]),...(has("follows")?["フォロー"]:[])];
+ const intro=c.templates.find(t=>t.id==="intro");
+ intro.text="{イベント名}参加中！初見さんも気軽に"+(activities.includes("Tap")?"コメント・Tap":"コメント")+"で楽しんでください♪{推しマ}";
+ if(!fit(intro.text))intro.text="イベント参加中！初見さんも気軽にコメントしてください♪{推しマ}";
+ const battle=c.templates.find(t=>t.id==="battle");
+ if(giftNames.length)battle.text="{イベント名}参戦中！対象ギフトはイベント情報で確認できます♪{推しマ}";
+ if(!fit(battle.text))battle.text="イベント参戦中！応援ありがとうございます♪{推しマ}";
+ if(!rows.length)c.templates=c.templates.filter(t=>!["remaining","done"].includes(t.kind));
+ for(let i=0;i<giftNames.length&&i<12;i++){
+  const g=giftNames[i];let text="{イベント名}｜対象ギフト："+g+"。イベント情報で条件を確認できます♪{推しマ}";
+  if(!fit(text))text="イベント対象ギフト："+g+"。条件はイベント情報で確認してください♪{推しマ}";
+  add("event-gift-"+(i+1),"対象ギフト",g+"の案内",text);
+ }
+ if(has("likes"))add("event-tap","ミッション案内","Tapミッション","{イベント名}｜Tap（いいね）ミッションあり！気軽に参加してください♪{推しマ}");
+ if(has("follows"))add("event-follow","ミッション案内","フォローミッション","{イベント名}｜フォローミッションあり！気になる方はフォローもぜひ♪{推しマ}");
+ if(has("minutes"))add("event-minutes","ミッション案内","配信時間ミッション","{イベント名}｜配信時間のミッションもあります。ゆっくり楽しんでください♪{推しマ}");
+ if(has("visits"))add("event-visits","ミッション案内","訪問ミッション","{イベント名}｜訪問ミッションがあります。条件はイベント情報で確認できます♪{推しマ}");
+ if(has("comments"))add("event-comments","ミッション案内","コメントミッション","{イベント名}｜コメントミッションあり！気軽にコメントしてください♪{推しマ}");
+ if(missionRows.some(m=>m.period==="day"))add("event-daily","ミッション案内","デイリーミッション","{イベント名}｜デイリーミッションの内容はイベント情報で確認できます♪{推しマ}");
+ if(missionRows.some(m=>m.period==="phase"))add("event-phase","ミッション案内","期間別ミッション","{イベント名}｜ラウンド・期間別ミッションはイベント情報で確認できます♪{推しマ}");
+ if(missionRows.some(m=>m.period==="event"))add("event-period","ミッション案内","イベント期間ミッション","{イベント名}｜イベント期間のミッションも確認してみてください♪{推しマ}");
+ return c;
+}
+
+export function getCommentSettings(event){const c=event.presentation?.comments;return c===undefined?eventCommentDefaults(event):validCommentSettings(c)?JSON.parse(JSON.stringify(c)):{maxLength:80,fanMark:"",templates:[]}}
 
 export function renderCommentTemplate(event,rows,counts,filters,template,{maxLength,includeTitle=true,fanMark=""}={}){
  const max=maxLength===141?141:80,unsafe=s=>/コイン|coin|課金|購入|投げて|投げよう|円|¥|￥/iu.test(s);
