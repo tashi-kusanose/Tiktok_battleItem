@@ -1,0 +1,11 @@
+import {creatorContext,integrationModel,homeContentCandidate} from "./home-integration.mjs";
+
+const id=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
+const context=creatorContext({id:id(1),owner_user_id:id(2),display_name:"テスト"},id(2)),room={id:id(3),active:true,display_name:"イベント"},binding={profileId:id(1),status:"verified",itemPublicRoomId:id(4)};
+let tests=[];const check=(v,n)=>{if(!v)throw Error(n);tests.push(n)};const reject=(fn,n)=>{let denied=false;try{fn()}catch{denied=true}check(denied,n)};
+check(context.profileId===id(1),"canonical ID");reject(()=>creatorContext({id:id(1),owner_user_id:id(2)},id(9)),"wrong owner");reject(()=>creatorContext({id:"preview-only",owner_user_id:id(2)},id(2)),"fake nonUUID");
+const model=integrationModel(context,room,binding);check(model.status==="verified"&&model.event.roomId===id(3)&&model.item.publicRoomId===id(4),"verified projection");
+for(const status of ["pending","cancelled","unknown"])check(!integrationModel(context,room,{...binding,status}).event,"deny "+status);
+check(integrationModel(context,room,null).status==="standalone","standalone");check(!integrationModel(context,room,{...binding,profileId:id(9)}).event,"different creator");check(!integrationModel(context,{...room,active:false},binding).event,"stopped");check(!integrationModel(context,room,{...binding,itemPublicRoomId:"https://example.test/?token=secret"}).item,"unsafe ref removed");
+reject(()=>homeContentCandidate(model),"explicit consent");const card=homeContentCandidate(model,{consent:true});check(card.is_visible===false&&card.tool_type==="custom"&&card.streamer_id===id(1),"compatible hidden default");check(card.target_url.includes("progress-view.html")&&!card.target_url.includes("manage")&&!card.target_url.includes("token"),"viewer-only link");reject(()=>homeContentCandidate({...model,event:{...model.event,viewUrl:model.event.manageUrl}},{consent:true}),"admin URL blocked");reject(()=>homeContentCandidate({...model,event:{...model.event,viewUrl:model.event.viewUrl+"&token=secret"}},{consent:true}),"token URL blocked");reject(()=>homeContentCandidate(model,{consent:true,sortOrder:10000}),"sort bounds");check(homeContentCandidate(model,{consent:true,visible:true}).is_visible===true,"explicit visibility");
+console.log(tests.length+" assertions passed: "+tests.join(", "));
