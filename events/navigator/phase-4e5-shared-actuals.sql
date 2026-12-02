@@ -70,6 +70,7 @@ BEGIN
   vals:='{}'::jsonb; old_revision:=0;
  END IF;
  IF p_expected<>old_revision THEN RAISE EXCEPTION 'EDIT_CONFLICT' USING ERRCODE='40001'; END IF;
+ IF p_field='combine' AND p_value='true'::jsonb AND (NOT (vals ? 'giftPoints') OR NOT (vals ? 'bonusPoints')) THEN RAISE EXCEPTION 'COMBINE_REQUIRES_ACTUAL_POINTS' USING ERRCODE='22023'; END IF;
  IF p_value IS NULL OR p_value='null'::jsonb THEN vals:=vals-p_field;
  ELSE vals:=jsonb_set(vals,ARRAY[p_field],p_value,true); END IF;
  -- Any correction of point values requires explicit confirmation of combination again.
