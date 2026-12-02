@@ -14,6 +14,7 @@ export function createShareStore(client){
   async access(room){return await rpc("navigator_share_room_access",{p_room:id(room)})},
   async progressRead(room){return await rpc("navigator_share_progress_read",{p_room:id(room)})},
   async progressApply(room,operation,version,type,changes){const r=await client.rpc("navigator_share_progress_apply",{p_room:id(room),p_operation:id(operation),p_version:version,p_type:type,p_changes:changes});if(r.error){const e=Error(r.error.message||"同期エラー");e.code=r.error.code;throw e}return r.data},
+  async actualApply(room,operation,version,change){const r=await client.rpc("navigator_share_actual_apply",{p_room:id(room),p_operation:id(operation),p_version:version,p_filters:change.filters,p_field:change.field,p_value:change.value,p_expected:change.expectedRevision});if(r.error){const e=Error(r.error.message||"同期エラー");e.code=r.error.code;throw e}return r.data},
   links(room){return sharingLinks(location.origin,id(room))}
  };
 }
