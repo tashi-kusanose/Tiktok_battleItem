@@ -1,13 +1,13 @@
 import {countKey,filterMissions,jstDay,progress} from "./tracker-model.mjs";
 import {sharedResults,sharedComments} from "./shared-results-model.mjs";
 // Separate from local tracker: no local progress data is read or uploaded.
-export function mountSharedProgress({root,client,store,room,mode,onDenied=()=>{}}){
+export function mountSharedProgress({root,client,store,room,mode,externalTabs=false,onDenied=()=>{}}){
  const node=(tag,text="",cls="")=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
  const btn=(text,fn)=>{const b=node("button",text);b.type="button";b.addEventListener("click",fn);return b};
  const sync=node("p","同期準備中","muted"),notice=node("p","","muted"),controls=node("div","","shared-filters"),tabs=node("div","","shared-filters"),list=node("div","","shared-list");
  sync.setAttribute("role","status");notice.setAttribute("role","status");
  const refresh=btn("最新の進捗を取得",()=>read()),retry=btn("同じ操作を再送",()=>send());retry.hidden=true;
- root.replaceChildren(sync,notice,controls,tabs,refresh,retry,list);
+ root.replaceChildren(sync,notice,controls,...(externalTabs?[]:[tabs]),refresh,retry,list);
  let snapshot=null,filters=null,closed=false,reading=null,queued=false,sending=false,pending=null,stale=true,channel=null,timer=null,connected=false,version=0,requiredRevision=0,networkEpoch=0,tab="progress",templateId="",commentLength=null;
  const editable=()=>mode==="manage"&&["owner","editor"].includes(snapshot?.role);
  const fmt=n=>Number(n).toLocaleString("ja-JP");
@@ -139,5 +139,5 @@ export function mountSharedProgress({root,client,store,room,mode,onDenied=()=>{}
  function guard(e){if(pending){e.preventDefault();e.returnValue=""}}
  function destroy(){if(closed)return;closed=true;disconnect();document.removeEventListener("visibilitychange",visibility);window.removeEventListener("beforeunload",guard);window.removeEventListener("offline",offline);window.removeEventListener("online",online);root.replaceChildren()}
  document.addEventListener("visibilitychange",visibility);window.addEventListener("beforeunload",guard);window.addEventListener("offline",offline);window.addEventListener("online",online);connect();
- return {refresh:read,destroy,hasPending:()=>!!pending};
+ return {refresh:read,destroy,hasPending:()=>!!pending,setTab(next){if(closed||!["progress","comments","actual"].includes(next))return false;tab=next;render();return true}};
 }
