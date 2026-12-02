@@ -300,6 +300,13 @@ function giftCost(m,gift) {
           card.append(node("h3","",room.display_name),node("p","muted",(room.active?"非公開・共有中":"停止済み")+"｜固定公開版 "+room.publication_version));
           if(room.active){
             card.append(copyLink("進捗閲覧用URL",links.view),copyLink("進捗管理用URL",links.manage),node("h3","","モデレーター・閲覧者の権限"));
+            const binding=await shares.bindingRead(room.id);if(!alive())return;
+            const linkPanel=node("section","record"),profile=node("input"),item=node("input");
+            profile.placeholder="配信者ホームの配信者UUID";profile.maxLength=36;profile.value=binding?.status==="pending"?binding.profileId:"";profile.setAttribute("aria-label","配信者ホームの配信者UUID");
+            item.placeholder="アイテム管理の公開ルームID（任意）";item.maxLength=100;item.value=binding?.status==="pending"?binding.itemPublicRoomId||"":"";item.setAttribute("aria-label","アイテム管理の公開ルームID");
+            linkPanel.append(node("h3","","配信者ホーム・アイテム管理の連携設定"),node("p","notice",binding?.status==="pending"?"所有権の確認待ち（未連携）":binding?.status==="cancelled"?"連携申請を取消済み":"未連携・単体利用中"),node("p","muted","配信者ホームの固有IDを共通IDの候補として登録します。アイテム管理の公開ルームIDは任意です。URL、パスワード、管理キーは入力しないでください。"),profile,item,button(binding?.status==="pending"?"連携申請を更新":"連携先を登録",()=>run(async()=>{await shares.bindingRequest(room.id,profile.value.trim(),item.value.trim()||null,binding?.revision||0);if(alive())await show()}),"primary"));
+            if(binding?.status==="pending")linkPanel.append(button("連携申請を取り消す",()=>{if(ask("連携申請を取り消しますか？ 進捗・実績データは削除されません。"))run(async()=>{await shares.bindingCancel(room.id,binding.revision);if(alive())await show()})},"danger"));
+            linkPanel.append(node("p","muted","申請だけでは連携先のデータ取得・編集権限は付与されません。双方の所有権を確認するまでは従来の単体利用を継続できます。"));card.append(linkPanel);
             const members=await shares.members(room.id);if(!alive())return;
             if(!members.length)card.append(node("p","muted","追加メンバーはまだいません。"));
             for(const member of members){
@@ -309,7 +316,7 @@ function giftCost(m,gift) {
             }
             const user=node("input"),role=node("select");user.placeholder="登録済みアカウントのUUID";user.setAttribute("aria-label","メンバーのアカウントID");
             for(const [v,t] of [["editor","編集者"],["viewer","閲覧者"]]){const o=node("option","",t);o.value=v;role.append(o)}role.setAttribute("aria-label","追加する権限");
-            card.append(user,role,button("メンバーを追加",()=>run(async()=>{await shares.setMember(room.id,user.value.trim(),role.value);if(alive())await show()}),"primary"),node("p","muted","Navigatorに登録済みのアカウントIDを指定します。アカウント招待・ホーム連携は未実装。URLだけでは編集できません。"),button("共有を停止",()=>{if(ask("この共有ルームを停止しますか？ 発行済みURLからのアクセスも停止します。"))run(async()=>{await shares.stop(room.id);if(alive())await show()})},"danger"));
+            card.append(user,role,button("メンバーを追加",()=>run(async()=>{await shares.setMember(room.id,user.value.trim(),role.value);if(alive())await show()}),"primary"),node("p","muted","Navigatorに登録済みのアカウントIDを指定します。アカウント招待・連携先の所有権確認は準備中。URLだけでは編集できません。"),button("共有を停止",()=>{if(ask("この共有ルームを停止しますか？ 発行済みURLからのアクセスも停止します。"))run(async()=>{await shares.stop(room.id);if(alive())await show()})},"danger"));
           }
           panel.append(card);
         }
