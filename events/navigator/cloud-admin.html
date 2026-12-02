@@ -294,7 +294,7 @@ function giftCost(m,gift) {
         const rooms=await shares.list(pub.public_id);if(!alive())return;
         notice.textContent=rooms.length+"件の共有ルーム｜公開版 "+pub.version+"｜すべて非公開・ログイン必須";
         const name=node("input");name.maxLength=80;name.placeholder="配信者名または共有グループ名";name.setAttribute("aria-label","共有グループ名");
-        panel.append(node("h3","","共有グループを作成"),name,button("＋ 共有ルームを作成",()=>run(async()=>{if(!name.value.trim())throw Error("共有グループ名を入力してください。");await shares.create(pub.public_id,name.value);if(alive())await show()}),"primary"),node("p","muted","共有リンクの入口を発行します。進捗入力・リアルタイム同期は次工程です。公開イベントの情報は共通、ルームは配信者別に分離します。"));
+        panel.append(node("h3","","共有グループを作成"),name,button("＋ 共有ルームを作成",()=>run(async()=>{if(!name.value.trim())throw Error("共有グループ名を入力してください。");await shares.create(pub.public_id,name.value);if(alive())await show()}),"primary"),node("p","muted","共有リンクを発行します。管理用URLから入力した達成数はサーバーに保存され、閲覧用URLと同期します。公開イベントの情報は共通、ルームは配信者別に分離します。"));
         for(const room of rooms){
           const card=node("section","record"),links=shares.links(room.id);
           card.append(node("h3","",room.display_name),node("p","muted",(room.active?"非公開・共有中":"停止済み")+"｜固定公開版 "+room.publication_version));
