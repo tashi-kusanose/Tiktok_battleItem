@@ -1,0 +1,21 @@
+import {countKey} from "./tracker-model.mjs";
+import {sharedResults,sharedComments,actualScopeKey} from "./shared-results-model.mjs";
+
+const tests=[],check=(name,fn)=>{if(!fn())throw Error(name);tests.push(name)};
+const f={audience:"creator",period:"day",team:"a",phase:"main",day:"2026-12-02"};
+const gift={id:"g",name:"ハート",coins:10,certainty:"confirmed",teamIds:[],phaseIds:[]};
+const mission={id:"m",name:"ハート",giftId:"g",metric:"gift_quantity",target:10,limit:2,audience:"creator",period:"day",teamIds:[],phaseIds:[],certainty:"confirmed",rewards:[{unit:"event_pt",amount:50}]};
+const event={title:"テスト",teams:[{id:"a"}],phases:[{id:"main"}],missions:[mission],gifts:[gift],pointRules:[],multipliers:[],presentation:{comments:{maxLength:80,fanMark:"🌼",templates:[{id:"remaining",category:"進捗",name:"残り",kind:"remaining",enabled:true,text:"{残りミッション}{推しマ}"},{id:"done",category:"達成",name:"完了",kind:"done",enabled:true,text:"{ミッション名}達成！"}]}}};
+const snap={role:"owner",event,revision:1,cells:[{key:JSON.parse(countKey(mission,f)),count:12,revision:1}],actuals:[{key:JSON.parse(actualScopeKey(f)),revision:1,values:{actualCoins:150,giftPoints:200,bonusPoints:50,combine:true}}]};
+const a=sharedResults(snap,f);
+check("fixed coins",()=>a.details[0].fixed.coins===200);
+check("estimated vs actual",()=>a.aggregate.coins===120&&a.aggregate.actualCoins===150);
+check("explicit confirmed combination",()=>a.aggregate.totalPoints===250);
+check("synced remaining",()=>sharedComments(snap,f,"remaining",80).messages[0].includes("残り8個"));
+check("no premature completion",()=>sharedComments(snap,f,"done",80).messages.length===0);
+check("completed message",()=>sharedComments({...snap,cells:[{...snap.cells[0],count:20}]},f,"done",80).messages.length===1);
+check("unrecorded is not zero",()=>sharedResults({...snap,cells:[]},f).details[0].actual===null);
+check("viewer private values hidden",()=>sharedResults({...snap,role:"viewer"},f).aggregate.actualCoins===null);
+check("day scope",()=>sharedResults(snap,{...f,day:"2026-12-03"}).entry.revision===0);
+check("duplicate gift not summed",()=>sharedResults({...snap,event:{...event,missions:[mission,{...mission,id:"m2"}]}},f).aggregate.coins===null);
+console.log(tests.length+" shared result checks passed");
