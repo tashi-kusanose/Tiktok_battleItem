@@ -12,6 +12,8 @@ export function createShareStore(client){
   async setMember(room,user,role){if(role!==null&&!["editor","viewer"].includes(role))throw Error("権限が不正です。");await rpc("navigator_share_set_member",{p_room:id(room),p_user:id(user),p_role:role})},
   async stop(room){await rpc("navigator_share_stop_room",{p_room:id(room)})},
   async access(room){return await rpc("navigator_share_room_access",{p_room:id(room)})},
+  async progressRead(room){return await rpc("navigator_share_progress_read",{p_room:id(room)})},
+  async progressApply(room,operation,version,type,changes){const r=await client.rpc("navigator_share_progress_apply",{p_room:id(room),p_operation:id(operation),p_version:version,p_type:type,p_changes:changes});if(r.error){const e=Error(r.error.message||"同期エラー");e.code=r.error.code;throw e}return r.data},
   links(room){return sharingLinks(location.origin,id(room))}
  };
 }
