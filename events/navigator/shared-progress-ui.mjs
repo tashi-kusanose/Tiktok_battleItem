@@ -68,9 +68,10 @@ export function mountSharedProgress({root,client,store,room,mode,onDenied=()=>{}
   }finally{sending=false;if(!closed)render()}
  }
  function disconnect(){connected=false;if(timer!==null){clearInterval(timer);timer=null}if(channel){const ch=channel;channel=null;client.removeChannel(ch).catch(()=>{})}}
+ function signal(payload){const r=payload?.new?.revision;if(Number.isSafeInteger(r)&&r>version){requiredRevision=Math.max(requiredRevision,r);stale=true;render()}read()}
  function connect(){
   if(closed||document.hidden||navigator.onLine===false)return;
-  if(!channel){const ch=client.channel("navigator-progress-"+room);channel=ch;ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"navigator_share_signals",filter:"room_id=eq."+room},()=>{if(channel===ch)read()}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"navigator_share_signals",filter:"room_id=eq."+room},()=>{if(channel===ch)read()}).subscribe(s=>{if(closed||channel!==ch)return;connected=s==="SUBSCRIBED";status();if(connected)read()})}
+  if(!channel){const ch=client.channel("navigator-progress-"+room);channel=ch;ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"navigator_share_signals",filter:"room_id=eq."+room},payload=>{if(channel===ch)signal(payload)}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"navigator_share_signals",filter:"room_id=eq."+room},payload=>{if(channel===ch)signal(payload)}).subscribe(s=>{if(closed||channel!==ch)return;connected=s==="SUBSCRIBED";if(connected){stale=true;render();read()}else status()})}
   if(timer===null)timer=setInterval(read,30000);read();
  }
  function invalidate(){networkEpoch++;stale=true;disconnect();render()}
