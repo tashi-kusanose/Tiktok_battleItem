@@ -45,7 +45,7 @@ function render(){
   panel.append(c);
   for(const msg of p.comment.messages){const area=el("textarea");area.readOnly=true;area.value=msg;area.setAttribute("aria-label","生成コメント");panel.append(card(row(el("small",msg.length+"/"+p.comment.limit+"文字","muted"),btn("コピー",()=>copy(msg),{primary:true})),area))}
   for(const err of p.comment.errors)panel.append(card(el("p",err,"muted")));
-  panel.append(card(el("p","同期された試作用の達成数を元に生成しています。TikTokへの自動送信はありません。","muted")));
+  panel.append(card(el("p","この画面内で共有された試作用の達成数を元に生成しています。TikTokへの自動送信はありません。","muted")));
  }else if(tab==="actual"){
   panel.append(card(el("h2","実績集計"),el("p","固定指標と記録済み実績を分けて表示します。","muted"),valueRow("ギフト換算実績",fmt(p.actual.coins,"コイン")),valueRow("ミッションポイント試算",fmt(p.actual.rewards.event_pt," pt"))));
   if(editable){const c=card(el("h3","確認済み実績（管理者のみ）"));for(const [field,label,unit] of [["actualCoins","実績コイン数","コイン"],["giftPoints","ギフトポイント"," pt"],["bonusPoints","ミッションポイント"," pt"]])c.append(row(el("span",label,"compact"),el("strong",p.record[field]===undefined?"未入力":fmt(p.record[field],unit)),btn("修正",()=>{const raw=window.prompt(label+"（空欄で未入力）",String(p.record[field]??""));if(raw===null)return;const s=raw.trim();if(s&&!/^\d{1,12}$/.test(s))return say("整数を入力してください。");update(()=>provider.setActual(creator,mode,field,s?Number(s):null))})));
