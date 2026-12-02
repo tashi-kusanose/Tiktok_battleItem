@@ -85,7 +85,8 @@ export function mountSharedProgress({root,client,store,room,mode,onDenied=()=>{}
    if(fixed.isGift)card.append(row(fixed.minimum?"必要総コイン数（最低目安）":"必要総コイン数（固定）",value(fixed.coins,"コイン")));
    for(const rw of fixed.rewards)card.append(row(rewardNames[rw.unit]||rw.unit,value(rw.amount,unitFor(rw.unit))));
    for(const rw of fixed.referenceRewards)card.append(row((rewardNames[rw.unit]||rw.unit)+"（暫定）",value(rw.amount,unitFor(rw.unit))));
-   if(fixed.scenarios.length)for(const sc of fixed.scenarios)card.append(row("条件付き追加ポイント試算",value(sc.points)));
+   if(fixed.scenarios.length)for(const sc of fixed.scenarios){card.append(row("条件付き追加ポイント試算",value(sc.points)),row("条件付き合計（要確認）",value(sc.total)))}
+   else card.append(row("達成時の合計ポイント",value(fixed.total)));
    card.append(node("p","入力数に基づく実績試算","muted"));
    if(!d.actual)card.append(node("p","未記録","muted"));else{const x=d.actual;if(x.isGift&&!x.minimum)card.append(row("入力ギフトからの換算実績",value(x.coins,"コイン")));for(const rw of x.rewards)card.append(row(rewardNames[rw.unit]||rw.unit,value(rw.amount,unitFor(rw.unit))))}
    if(!fixed.confirmed)card.append(node("small","条件は暫定・要確認","muted"));list.append(card);
